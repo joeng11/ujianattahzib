@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Panel Pengawas — MAS At-Tahzib</title>
+<script src="../supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hl:#52b788;--hm:#2d6a4f;--em:#d4a843;--el:#f4c842;--bg:#0f1a14;--card:#111f17;--bd:rgba(82,183,136,.15);--mu:rgba(255,255,255,.5);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#faf9f6;min-height:100vh;display:flex;flex-direction:column;}
+.topbar{background:var(--card);border-bottom:1px solid var(--bd);padding:1rem 1.8rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;position:sticky;top:0;z-index:50;}
+.tb-brand{display:flex;align-items:center;gap:.7rem;}
+.tb-ic{width:38px;height:38px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.tb-t{font-size:.88rem;font-weight:800;}.tb-s{font-size:.7rem;color:var(--mu);}
+.tb-right{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap;}
+.live-badge{display:flex;align-items:center;gap:.4rem;background:rgba(82,183,136,.1);border:1px solid rgba(82,183,136,.25);border-radius:50px;padding:.38rem .85rem;font-size:.76rem;color:var(--hl);font-weight:700;}
+.pulse{width:7px;height:7px;border-radius:50%;background:var(--hl);animation:pl 1.5s infinite;}
+@keyframes pl{0%,100%{opacity:1}50%{opacity:.3}}
+.clock{font-size:.8rem;color:var(--mu);font-variant-numeric:tabular-nums;}
+.btn{background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.5rem 1.1rem;border-radius:10px;font-family:inherit;font-weight:700;font-size:.82rem;cursor:pointer;transition:.2s;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(82,183,136,.35);}
+.btn-sec{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);padding:.45rem .9rem;border-radius:9px;font-family:inherit;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
+.btn-sec:hover{background:rgba(255,255,255,.12);}
+.btn-out{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.2);padding:.45rem .9rem;border-radius:9px;font-family:inherit;font-weight:600;font-size:.8rem;cursor:pointer;transition:.2s;}
+.content{flex:1;padding:1.5rem 1.8rem;max-width:1280px;width:100%;margin:0 auto;}
+.sr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.9rem;margin-bottom:1.4rem;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:1rem;text-align:center;}
+.sv{font-size:1.8rem;font-weight:800;line-height:1;}.sl{font-size:.72rem;color:var(--mu);margin-top:.2rem;}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.3rem;margin-bottom:1.3rem;}
+.ct{font-size:.93rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;}
+.main-grid{display:grid;grid-template-columns:1fr 300px;gap:1.3rem;}
+@media(max-width:900px){.main-grid{grid-template-columns:1fr;}}
+.mon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:.8rem;}
+.mon-card{background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:13px;padding:.9rem;text-align:center;transition:.25s;cursor:pointer;}
+.mon-card:hover{border-color:rgba(82,183,136,.3);transform:translateY(-2px);}
+.mon-card.selesai{border-color:rgba(212,168,67,.2);}
+.mon-card.pelanggaran{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.04);}
+.mav{width:40px;height:40px;border-radius:50%;margin:0 auto .55rem;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.95rem;}
+.mav.belum{background:rgba(255,255,255,.07);color:var(--mu);}
+.mav.selesai{background:rgba(212,168,67,.15);color:var(--el);}
+.mav.pelanggaran{background:rgba(239,68,68,.15);color:#fca5a5;border:2px solid #ef4444;}
+.mn{font-size:.78rem;font-weight:700;margin-bottom:.18rem;}
+.ms{font-size:.68rem;color:var(--mu);}
+.log-item{display:flex;gap:.7rem;padding:.6rem 0;border-bottom:1px solid rgba(82,183,136,.07);}
+.log-item:last-child{border-bottom:none;}
+.log-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.badge{display:inline-block;padding:.22rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+.badge.aktif{background:rgba(82,183,136,.15);color:var(--hl);}
+.badge.selesai{background:rgba(212,168,67,.15);color:var(--el);}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:.7rem;font-weight:700;color:var(--mu);text-transform:uppercase;padding:.65rem .85rem;border-bottom:1px solid var(--bd);}
+.tbl td{padding:.75rem .85rem;border-bottom:1px solid rgba(82,183,136,.06);font-size:.84rem;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(82,183,136,.3);border-top-color:var(--hl);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:1.5rem;color:var(--mu);font-size:.85rem;}
+.tab-bar{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.3rem;}
+.tab{padding:.5rem 1.1rem;border-radius:10px;font-size:.84rem;font-weight:600;cursor:pointer;border:1.5px solid rgba(82,183,136,.2);background:transparent;color:var(--mu);transition:.2s;font-family:inherit;}
+.tab:hover{border-color:rgba(82,183,136,.4);color:#fff;}
+.tab.act{background:rgba(82,183,136,.15);border-color:var(--hl);color:var(--hl);}
+.pg{display:none;}.pg.act{display:block;}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-ov.show{display:flex;}
+.modal{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:2rem;max-width:420px;width:100%;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a4a3a;border:1px solid rgba(82,183,136,.3);border-radius:12px;padding:.85rem 1.2rem;font-size:.85rem;font-weight:600;color:var(--hl);z-index:999;display:none;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="topbar">
+  <div class="tb-brand">
+    <div class="tb-ic">🕌</div>
+    <div><div class="tb-t">MAS At-Tahzib Kekait</div><div class="tb-s">👁️ Panel Pengawas Ujian</div></div>
+  </div>
+  <div class="tb-right">
+    <div class="live-badge"><span class="pulse"></span>Live Monitor</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="btn-sec" onclick="refreshAll()">🔄 Refresh</button>
+    <button class="btn-out" onclick="logout()">🚪 Keluar</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="tab-bar">
+    <button class="tab act" onclick="showTab('monitor',this)">👥 Monitor Siswa</button>
+    <button class="tab" onclick="showTab('ujian',this)">📝 Ujian Aktif</button>
+    <button class="tab" onclick="showTab('pelanggaran',this)">⚠️ Pelanggaran</button>
+    <button class="tab" onclick="showTab('rekap',this)">📊 Rekap Nilai</button>
+    <button class="tab" onclick="showTab('log',this)">📋 Log Aktivitas</button>
+  </div>
+
+  <!-- MONITOR -->
+  <div class="pg act" id="tab-monitor">
+    <div class="sr">
+      <div class="sc"><div class="sv" style="color:var(--hl);" id="c-done">—</div><div class="sl">Sudah Ujian</div></div>
+      <div class="sc"><div class="sv" id="c-wait">—</div><div class="sl">Belum Ujian</div></div>
+      <div class="sc"><div class="sv" id="c-total">—</div><div class="sl">Total Siswa</div></div>
+      <div class="sc"><div class="sv" style="color:#fca5a5;" id="c-warn">—</div><div class="sl">⚠️ Pelanggaran</div></div>
+      <div class="sc"><div class="sv" style="color:var(--el);" id="c-avgval">—</div><div class="sl">Rata-rata Nilai</div></div>
+    </div>
+    <div class="cd">
+      <div class="ct">
+        👥 Status Siswa (Data dari Supabase)
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn-sec" onclick="filterMon('')" id="f-all">Semua</button>
+          <button class="btn-sec" onclick="filterMon('selesai')" id="f-done">Selesai</button>
+          <button class="btn-sec" onclick="filterMon('belum')" id="f-wait">Belum</button>
+          <button class="btn-sec" onclick="filterMon('pelanggaran')" style="color:#fca5a5;" id="f-warn">⚠️ Pelanggaran</button>
+        </div>
+      </div>
+      <div class="mon-grid" id="mon-grid"><div class="loading-box" style="grid-column:1/-1;"><span class="spin"></span> Memuat dari database...</div></div>
+    </div>
+  </div>
+
+  <!-- UJIAN AKTIF -->
+  <div class="pg" id="tab-ujian">
+    <div class="cd">
+      <div class="ct">📝 Daftar Ujian (dari database)</div>
+      <table class="tbl">
+        <thead><tr><th>Mata Pelajaran</th><th>Jenis</th><th>Kelas</th><th>Soal</th><th>Durasi</th><th>Tanggal</th><th>Status</th><th>Peserta</th></tr></thead>
+        <tbody id="ujian-tbl"><tr><td colspan="8" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PELANGGARAN -->
+  <div class="pg" id="tab-pelanggaran">
+    <div class="cd">
+      <div class="ct">
+        ⚠️ Laporan Pelanggaran (dari database)
+        <button class="btn-sec" onclick="exportPelanggaran()">⬇️ Export CSV</button>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Nama Siswa</th><th>Kelas</th><th>Ujian</th><th>Pelanggaran</th><th>Nilai</th><th>Waktu Selesai</th></tr></thead>
+        <tbody id="pelanggaran-tbl"><tr><td colspan="6" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- REKAP NILAI -->
+  <div class="pg" id="tab-rekap">
+    <div class="cd">
+      <div class="ct">
+        📊 Rekap Nilai Ujian (dari database)
+        <div style="display:flex;gap:.5rem;">
+          <select id="rekap-filter-ujian" onchange="loadRekap()" style="background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:9px;padding:.38rem .75rem;color:#fff;font-family:inherit;font-size:.78rem;outline:none;">
+            <option value="">Semua Ujian</option>
+          </select>
+          <button class="btn-sec" onclick="exportRekap()">⬇️ Export CSV</button>
+        </div>
+      </div>
+      <table class="tbl">
+        <thead><tr><th>Nama Siswa</th><th>Kelas</th><th>Mapel</th><th>Jenis</th><th>Benar</th><th>Nilai</th><th>Status</th><th>Pelanggaran</th></tr></thead>
+        <tbody id="rekap-tbl"><tr><td colspan="8" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="pg" id="tab-log">
+    <div class="cd">
+      <div class="ct">
+        📋 Log Aktivitas (dari database)
+        <button class="btn" onclick="exportLog()">⬇️ Export Log</button>
+      </div>
+      <div id="log-list"><div class="loading-box"><span class="spin"></span>Memuat...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-ov" id="detail-modal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;">
+      <h3 style="font-size:1rem;" id="modal-title">Detail Siswa</h3>
+      <button onclick="closeModal()" style="background:rgba(255,255,255,.08);border:none;color:#fff;padding:.35rem .7rem;border-radius:7px;cursor:pointer;font-family:inherit;">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div style="display:flex;gap:.65rem;margin-top:1.2rem;flex-wrap:wrap;">
+      <button class="btn" onclick="closeModal()">Tutup</button>
+      <button class="btn-sec" onclick="catatPeringatan()">📢 Catat Peringatan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let allSiswa = [], allHasil = [], allUjian = [], allLog = [];
+let monFilter = '';
+let detailSiswa = null;
+
+window.onload = async function() {
+  if(!Session.check()) return;
+  setInterval(tickClock, 1000); tickClock();
+  await refreshAll();
+  setInterval(refreshAll, 15000); // auto-refresh tiap 15 detik
+};
+
+function tickClock() {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+async function refreshAll() {
+  try {
+    [allSiswa, allHasil, allUjian, allLog] = await Promise.all([
+      sb.select('users','?role=eq.siswa&select=id,name,kelas&order=name.asc'),
+      sb.select('hasil_ujian','?select=*,users(name,kelas),ujian(mapel,jenis,kkm)&order=selesai_at.desc'),
+      sb.select('ujian','?order=created_at.desc'),
+      sb.select('log_aktivitas','?order=created_at.desc&limit=50&select=*,users(name)'),
+    ]);
+    renderMonitor();
+    renderUjian();
+    renderPelanggaran();
+    renderRekap();
+    renderLog();
+    populateUjianFilter();
+  } catch(e) {
+    console.error('Refresh error:', e);
+  }
+}
+
+function populateUjianFilter() {
+  const sel = document.getElementById('rekap-filter-ujian');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Semua Ujian</option>' +
+    allUjian.map(u=>`<option value="${u.id}">${u.mapel} ${u.jenis} Kls ${u.kelas}</option>`).join('');
+  if(cur) sel.value = cur;
+}
+
+// ===== MONITOR =====
+function renderMonitor() {
+  const selesaiIds = new Set(allHasil.map(h=>h.siswa_id));
+  const pelanggarIds = new Set(allHasil.filter(h=>h.pelanggaran>0).map(h=>h.siswa_id));
+
+  let done=0, wait=0, warn=0;
+  const nilaiList = allHasil.map(h=>h.nilai).filter(v=>v>0);
+  const avg = nilaiList.length ? Math.round(nilaiList.reduce((a,b)=>a+b,0)/nilaiList.length) : 0;
+
+  let filtered = allSiswa;
+  if(monFilter==='selesai') filtered = allSiswa.filter(s=>selesaiIds.has(s.id));
+  else if(monFilter==='belum') filtered = allSiswa.filter(s=>!selesaiIds.has(s.id));
+  else if(monFilter==='pelanggaran') filtered = allSiswa.filter(s=>pelanggarIds.has(s.id));
+
+  allSiswa.forEach(s=>{
+    if(selesaiIds.has(s.id)) done++;
+    else wait++;
+    if(pelanggarIds.has(s.id)) warn++;
+  });
+
+  document.getElementById('c-done').textContent  = done;
+  document.getElementById('c-wait').textContent  = wait;
+  document.getElementById('c-total').textContent = allSiswa.length;
+  document.getElementById('c-warn').textContent  = warn;
+  document.getElementById('c-avgval').textContent = avg || '—';
+
+  document.getElementById('mon-grid').innerHTML = filtered.map(s=>{
+    const isDone = selesaiIds.has(s.id);
+    const hasilS = allHasil.filter(h=>h.siswa_id===s.id);
+    const lastHasil = hasilS[0];
+    const isPelanggaran = hasilS.some(h=>h.pelanggaran>0);
+    const totalWarn = hasilS.reduce((a,h)=>a+(h.pelanggaran||0),0);
+    const cls = isPelanggaran?'pelanggaran':isDone?'selesai':'belum';
+    return`<div class="mon-card ${cls}" onclick="showDetail('${s.id}')">
+      <div class="mav ${cls}">${s.name[0]}</div>
+      <div class="mn">${s.name.split(' ').slice(0,2).join(' ')}</div>
+      <div class="ms">${isDone?`✅ Nilai: ${lastHasil?.nilai||'—'}`:'⏳ Belum ujian'}</div>
+      <div style="font-size:.68rem;color:var(--mu);margin-top:.2rem;">${s.kelas||''}</div>
+      ${totalWarn>0?`<div style="font-size:.65rem;color:#fca5a5;margin-top:.2rem;">⚠️ ${totalWarn}x pelanggaran</div>`:''}
+    </div>`;
+  }).join('') || `<div style="text-align:center;padding:2rem;color:var(--mu);grid-column:1/-1;">Tidak ada siswa ${monFilter?'dengan filter ini':''}</div>`;
+}
+
+function filterMon(f){monFilter=f;renderMonitor();}
+
+function showDetail(id) {
+  const s = allSiswa.find(x=>x.id===id); if(!s) return;
+  detailSiswa = s;
+  const hasilS = allHasil.filter(h=>h.siswa_id===id);
+  const totalWarn = hasilS.reduce((a,h)=>a+(h.pelanggaran||0),0);
+  document.getElementById('modal-title').textContent = 'Detail: ' + s.name;
+  document.getElementById('modal-body').innerHTML = `
+    <div style="display:grid;gap:.55rem;font-size:.83rem;">
+      <div style="display:flex;justify-content:space-between;padding:.6rem .9rem;background:rgba(255,255,255,.04);border-radius:10px;">
+        <span style="color:var(--mu);">Kelas</span><span style="font-weight:600;">${s.kelas||'—'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.6rem .9rem;background:rgba(255,255,255,.04);border-radius:10px;">
+        <span style="color:var(--mu);">Ujian Selesai</span><span style="font-weight:600;">${hasilS.length}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:.6rem .9rem;background:rgba(255,255,255,.04);border-radius:10px;">
+        <span style="color:var(--mu);">Total Pelanggaran</span>
+        <span style="font-weight:600;color:${totalWarn>0?'#fca5a5':'var(--hl)'};">${totalWarn}x ${totalWarn===0?'✅':totalWarn<3?'⚠️':'🚫'}</span>
+      </div>
+      ${hasilS.length?`<div style="margin-top:.25rem;font-weight:700;font-size:.78rem;color:var(--mu);">RIWAYAT UJIAN:</div>
+      ${hasilS.map(h=>`<div style="padding:.6rem .9rem;background:rgba(255,255,255,.04);border-radius:10px;">
+        <div style="font-weight:700;font-size:.82rem;">${h.ujian?.mapel||'—'} — ${h.ujian?.jenis||'—'}</div>
+        <div style="font-size:.76rem;color:var(--mu);">Nilai: <strong style="color:${h.nilai>=(h.ujian?.kkm||70)?'var(--hl)':'#fca5a5'};">${h.nilai}</strong> | Benar: ${h.benar}/${h.total_soal} | Pelanggaran: ${h.pelanggaran||0}x</div>
+      </div>`).join('')}`:'<div style="color:var(--mu);font-size:.82rem;text-align:center;padding:.5rem;">Belum pernah ujian</div>'}
+    </div>`;
+  document.getElementById('detail-modal').classList.add('show');
+}
+
+function closeModal(){document.getElementById('detail-modal').classList.remove('show');}
+
+async function catatPeringatan(){
+  if(!detailSiswa) return;
+  try {
+    await sb.insert('log_aktivitas',{
+      aksi:'peringatan_pengawas',
+      keterangan:`Pengawas mengirim peringatan ke siswa: ${detailSiswa.name}`,
+    });
+    showToast('📢 Peringatan dicatat di database!');
+    closeModal();
+    await refreshAll();
+  } catch(e) { showToast('❌ Gagal mencatat peringatan!'); }
+}
+
+// ===== UJIAN =====
+function renderUjian() {
+  document.getElementById('ujian-tbl').innerHTML = allUjian.map(u=>{
+    const peserta = allHasil.filter(h=>h.ujian_id===u.id).length;
+    return`<tr>
+      <td style="font-weight:600;">${u.mapel}</td><td>${u.jenis}</td><td>Kls ${u.kelas}</td>
+      <td>${u.jumlah_soal}</td><td>${u.durasi} mnt</td><td style="font-size:.8rem;">${u.tanggal||'—'}</td>
+      <td><span class="badge ${u.status}">${u.status}</span></td>
+      <td style="font-weight:600;color:var(--hl);">${peserta} siswa</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada ujian di database</td></tr>';
+}
+
+// ===== PELANGGARAN =====
+function renderPelanggaran() {
+  const withWarn = allHasil.filter(h=>h.pelanggaran>0).sort((a,b)=>(b.pelanggaran||0)-(a.pelanggaran||0));
+  document.getElementById('pelanggaran-tbl').innerHTML = withWarn.map(h=>{
+    const kkm = h.ujian?.kkm||70;
+    const tgl = h.selesai_at ? new Date(h.selesai_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '—';
+    return`<tr>
+      <td style="font-weight:600;">${h.users?.name||'—'}</td>
+      <td style="font-size:.8rem;">${h.users?.kelas||'—'}</td>
+      <td>${h.ujian?.mapel||'—'} ${h.ujian?.jenis||''}</td>
+      <td><span style="font-weight:800;color:${h.pelanggaran>=3?'#fca5a5':'var(--el)'};">${h.pelanggaran}x</span></td>
+      <td style="font-weight:700;color:${h.nilai>=kkm?'var(--hl)':'#fca5a5'};">${h.nilai}</td>
+      <td style="font-size:.78rem;color:var(--mu);">${tgl}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--hl);padding:1.5rem;">✅ Tidak ada pelanggaran terdeteksi</td></tr>';
+}
+
+// ===== REKAP =====
+async function loadRekap() {
+  const ujianId = document.getElementById('rekap-filter-ujian').value;
+  const filtered = ujianId ? allHasil.filter(h=>h.ujian_id===ujianId) : allHasil;
+  renderRekapData(filtered);
+}
+
+function renderRekap() {
+  renderRekapData(allHasil);
+}
+
+function renderRekapData(data) {
+  document.getElementById('rekap-tbl').innerHTML = data.map(h=>{
+    const kkm=h.ujian?.kkm||70;
+    const lulus=h.nilai>=kkm;
+    return`<tr>
+      <td style="font-weight:600;">${h.users?.name||'—'}</td>
+      <td style="font-size:.8rem;">${h.users?.kelas||'—'}</td>
+      <td>${h.ujian?.mapel||'—'}</td><td>${h.ujian?.jenis||'—'}</td>
+      <td>${h.benar||0}/${h.total_soal||0}</td>
+      <td style="font-weight:800;color:${h.nilai>=80?'var(--hl)':h.nilai>=70?'var(--el)':'#fca5a5'};">${h.nilai}</td>
+      <td><span class="badge ${lulus?'aktif':'selesai'}">${lulus?'Lulus':'Remidi'}</span></td>
+      <td style="color:${h.pelanggaran>0?'#fca5a5':'var(--mu)'};">${h.pelanggaran||0}x</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada data nilai di database</td></tr>';
+}
+
+// ===== LOG =====
+function renderLog() {
+  const colors={tambah_pengguna:'var(--hl)',import_siswa:'var(--hl)',pelanggaran_tab:'#fca5a5',pelanggaran_pengawas:'#fca5a5',peringatan_pengawas:'var(--el)'};
+  document.getElementById('log-list').innerHTML = allLog.map(l=>{
+    const warna=colors[l.aksi]||'var(--mu)';
+    const tgl=new Date(l.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    return`<div class="log-item"><div class="log-dot" style="background:${warna};"></div>
+      <div style="flex:1;font-size:.8rem;line-height:1.5;">${l.keterangan||l.aksi}
+      <div style="font-size:.7rem;color:var(--mu);">🕒 ${tgl} ${l.users?'· '+l.users.name:''}</div></div></div>`;
+  }).join('') || '<div style="text-align:center;padding:1.5rem;color:var(--mu);">Belum ada log di database</div>';
+}
+
+// ===== EXPORT =====
+function exportPelanggaran() {
+  const data = allHasil.filter(h=>h.pelanggaran>0);
+  const csv='Nama,Kelas,Mapel,Jenis,Pelanggaran,Nilai\n'+data.map(h=>`"${h.users?.name||''}","${h.users?.kelas||''}","${h.ujian?.mapel||''}","${h.ujian?.jenis||''}",${h.pelanggaran},${h.nilai}`).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='laporan_pelanggaran.csv';a.click();
+  showToast('✅ Laporan pelanggaran diexport!');
+}
+
+function exportRekap() {
+  const ujianId=document.getElementById('rekap-filter-ujian').value;
+  const data=ujianId?allHasil.filter(h=>h.ujian_id===ujianId):allHasil;
+  const csv='Nama,Kelas,Mapel,Jenis,Benar,Total,Nilai,Status,Pelanggaran\n'+data.map(h=>`"${h.users?.name||''}","${h.users?.kelas||''}","${h.ujian?.mapel||''}","${h.ujian?.jenis||''}",${h.benar||0},${h.total_soal||0},${h.nilai},"${h.nilai>=(h.ujian?.kkm||70)?'Lulus':'Remidi'}",${h.pelanggaran||0}`).join('\n');
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='rekap_nilai.csv';a.click();
+  showToast('✅ Rekap nilai diexport!');
+}
+
+function exportLog() {
+  const txt=allLog.map(l=>`[${new Date(l.created_at).toLocaleString('id-ID')}] ${l.keterangan||l.aksi}`).join('\n');
+  const a=document.createElement('a');a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(txt);a.download='log_aktivitas.txt';a.click();
+  showToast('✅ Log diexport!');
+}
+
+function showTab(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('act'));
+  document.getElementById('tab-'+id).classList.add('act');
+  if(el)el.classList.add('act');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3000);}
+function logout(){if(confirm('Keluar?')){Session.clear();window.location.href='../index.html';}}
+</script>
+</body>
+</html>

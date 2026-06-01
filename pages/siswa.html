@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Siswa — MAS At-Tahzib</title>
+<script src="../supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hl:#52b788;--hm:#2d6a4f;--em:#d4a843;--el:#f4c842;--bg:#0f1a14;--card:#111f17;--bd:rgba(82,183,136,.15);--mu:rgba(255,255,255,.5);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#faf9f6;min-height:100vh;display:flex;}
+.sidebar{width:235px;min-height:100vh;background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50;transition:.3s;}
+.sl{padding:1.3rem 1rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.7rem;}
+.sl-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sl-t{font-size:.76rem;font-weight:700;color:var(--el);}.sl-s{font-size:.63rem;color:var(--mu);}
+.sm{flex:1;padding:.85rem .65rem;display:flex;flex-direction:column;gap:.2rem;}
+.ml{font-size:.62rem;font-weight:700;color:var(--mu);letter-spacing:.08em;text-transform:uppercase;padding:.45rem .65rem;margin-top:.4rem;}
+.mi{display:flex;align-items:center;gap:.65rem;padding:.65rem .7rem;border-radius:10px;cursor:pointer;font-size:.86rem;color:rgba(255,255,255,.6);border:none;background:transparent;width:100%;text-align:left;transition:.2s;}
+.mi:hover{background:rgba(82,183,136,.1);color:#fff;}.mi.act{background:rgba(82,183,136,.15);color:var(--hl);font-weight:700;}
+.ic{width:20px;text-align:center;}
+.su{padding:.85rem .65rem;border-top:1px solid var(--bd);}
+.uc{display:flex;align-items:center;gap:.65rem;padding:.65rem;background:rgba(82,183,136,.07);border-radius:12px;}
+.ua{width:34px;height:34px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.88rem;flex-shrink:0;}
+.un{font-size:.8rem;font-weight:600;}.ur{font-size:.68rem;color:var(--mu);}
+.main{margin-left:235px;flex:1;padding:1.8rem;min-height:100vh;}
+.pg{display:none;}.pg.act{display:block;}
+.ph{margin-bottom:1.8rem;}.ph h1{font-size:1.5rem;font-weight:800;margin-bottom:.2rem;}.ph p{color:var(--mu);font-size:.88rem;}
+.sr{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;margin-bottom:1.8rem;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.1rem;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;right:0;width:55px;height:55px;border-radius:0 16px 0 55px;opacity:.2;}
+.sc.c1::before{background:var(--hl)}.sc.c2::before{background:var(--em)}.sc.c3::before{background:#6366f1}.sc.c4::before{background:#ef4444}
+.si{font-size:1.3rem;margin-bottom:.65rem;}.sv{font-size:1.7rem;font-weight:800;line-height:1;}.sl2{font-size:.72rem;color:var(--mu);margin-top:.2rem;}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;}
+.ct{font-size:.95rem;font-weight:700;margin-bottom:1.1rem;}
+.ui-item{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.1rem;background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:13px;margin-bottom:.65rem;transition:.2s;flex-wrap:wrap;gap:.65rem;}
+.ui-item:hover{border-color:rgba(82,183,136,.3);background:rgba(82,183,136,.04);}
+.ui-name{font-weight:700;font-size:.9rem;margin-bottom:.25rem;}
+.ui-meta{display:flex;gap:.8rem;flex-wrap:wrap;}
+.mt{font-size:.73rem;color:var(--mu);}
+.bs{display:inline-block;padding:.22rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+.bs.ts{background:rgba(82,183,136,.15);color:var(--hl);}.bs.sl3{background:rgba(212,168,67,.15);color:var(--el);}.bs.lk{background:rgba(239,68,68,.1);color:#fca5a5;}
+.btn{background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.5rem 1.1rem;border-radius:10px;font-family:inherit;font-weight:700;font-size:.8rem;cursor:pointer;transition:.2s;white-space:nowrap;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 16px rgba(82,183,136,.35);}
+.btn:disabled{background:rgba(255,255,255,.1);color:var(--mu);cursor:not-allowed;transform:none;box-shadow:none;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:.71rem;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;padding:.7rem .9rem;border-bottom:1px solid var(--bd);}
+.tbl td{padding:.8rem .9rem;border-bottom:1px solid rgba(82,183,136,.06);font-size:.86rem;}
+.tbl tr:last-child td{border-bottom:none;}
+.nv{font-weight:800;font-size:1.05rem;}
+.nv.ok{color:var(--hl)}.nv.md{color:var(--el)}.nv.kl{color:#fca5a5}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(82,183,136,.3);border-top-color:var(--hl);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:.4rem;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:2rem;color:var(--mu);font-size:.88rem;}
+.err-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:.75rem 1rem;font-size:.82rem;color:#fca5a5;margin-bottom:1rem;display:none;}
+/* EXAM */
+.ex-wrap{position:fixed;inset:0;background:var(--bg);z-index:300;display:none;flex-direction:column;}
+.ex-wrap.act{display:flex;}
+.ex-hd{background:var(--card);border-bottom:1px solid var(--bd);padding:.85rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.ex-hd h3{font-size:.92rem;font-weight:700;}.ex-hd p{font-size:.72rem;color:var(--mu);}
+.timer{background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.3);border-radius:12px;padding:.45rem .95rem;font-size:1.2rem;font-weight:800;color:#fca5a5;min-width:85px;text-align:center;font-variant-numeric:tabular-nums;}
+.timer.warn{animation:blink 1s infinite;background:rgba(239,68,68,.25);border-color:#ef4444;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.ex-prog{height:4px;background:rgba(255,255,255,.1);}
+.ex-pf{height:100%;background:linear-gradient(90deg,var(--hl),var(--em));transition:width .4s;}
+.ex-body{flex:1;overflow-y:auto;padding:1.4rem;max-width:780px;margin:0 auto;width:100%;}
+.sq{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.6rem;margin-bottom:1.2rem;}
+.sq-n{font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;margin-bottom:.65rem;}
+.sq-t{font-size:.97rem;line-height:1.7;margin-bottom:1.3rem;}
+.ops{display:flex;flex-direction:column;gap:.6rem;}
+.op{display:flex;align-items:center;gap:.8rem;padding:.8rem .95rem;background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:12px;cursor:pointer;transition:.2s;}
+.op:hover{border-color:rgba(82,183,136,.4);background:rgba(82,183,136,.07);}
+.op.sel{border-color:var(--hl);background:rgba(82,183,136,.12);}
+.ok2{width:27px;height:27px;border-radius:7px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;flex-shrink:0;}
+.op.sel .ok2{background:var(--hl);color:#0f1a14;}
+.ex-nav{background:var(--card);border-top:1px solid var(--bd);padding:.9rem 1.4rem;display:flex;align-items:center;justify-content:space-between;gap:.9rem;flex-wrap:wrap;}
+.sg{display:flex;flex-wrap:wrap;gap:.35rem;flex:1;}
+.sd{width:27px;height:27px;border-radius:7px;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--mu);}
+.sd.ans{background:rgba(82,183,136,.2);border-color:var(--hl);color:var(--hl);}
+.sd.cur{background:var(--hl);color:#0f1a14;border-color:var(--hl);}
+.btn-sub{background:linear-gradient(135deg,var(--em),#f4a010);color:#0f1a14;border:none;padding:.65rem 1.4rem;border-radius:12px;font-family:inherit;font-weight:800;font-size:.88rem;cursor:pointer;transition:.2s;}
+.btn-sub:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(212,168,67,.4);}
+.res-wrap{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);z-index:400;display:none;align-items:center;justify-content:center;padding:1.5rem;}
+.res-wrap.act{display:flex;}
+.res-card{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:2.5rem;max-width:460px;width:100%;text-align:center;}
+.res-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 1.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;border:4px solid;}
+.res-circle.ok{border-color:var(--hl);color:var(--hl);background:rgba(82,183,136,.1);}
+.res-circle.fail{border-color:#ef4444;color:#fca5a5;background:rgba(239,68,68,.1);}
+.res-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin:1.2rem 0;}
+.rv{font-size:1.5rem;font-weight:800;}.rl{font-size:.7rem;color:var(--mu);}
+.ac-banner{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(239,68,68,.95);color:#fff;text-align:center;padding:.7rem;font-size:.82rem;font-weight:700;display:none;animation:sd .3s ease;}
+@keyframes sd{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a4a3a;border:1px solid rgba(82,183,136,.3);border-radius:12px;padding:.85rem 1.2rem;font-size:.85rem;font-weight:600;color:var(--hl);z-index:999;display:none;}
+@media(max-width:768px){.sidebar{transform:translateX(-100%);}.sidebar.open{transform:translateX(0);}.main{margin-left:0;}}
+</style>
+</head>
+<body>
+<div class="ac-banner" id="ac-banner">⚠️ PERINGATAN: Berpindah tab terdeteksi! Pelanggaran ke-<span id="vc">1</span></div>
+<div class="toast" id="toast"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sl"><div class="sl-icon">🕌</div><div><div class="sl-t">MAS AT-TAHZIB</div><div class="sl-s">Portal Siswa</div></div></div>
+  <nav class="sm">
+    <div class="ml">Menu Utama</div>
+    <button class="mi act" onclick="showPg('dashboard',this)"><span class="ic">🏠</span>Beranda</button>
+    <button class="mi" onclick="showPg('ujian',this)"><span class="ic">📝</span>Ujian Online</button>
+    <button class="mi" onclick="showPg('nilai',this)"><span class="ic">📊</span>Nilai & Hasil</button>
+    <button class="mi" onclick="showPg('jadwal',this)"><span class="ic">📅</span>Jadwal Ujian</button>
+    <div class="ml">Akun</div>
+    <button class="mi" onclick="showPg('profil',this)"><span class="ic">👤</span>Profil Saya</button>
+    <button class="mi" onclick="logout()"><span class="ic">🚪</span>Keluar</button>
+  </nav>
+  <div class="su"><div class="uc"><div class="ua" id="uav">S</div><div><div class="un" id="unm">Siswa</div><div class="ur">🎓 Siswa</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="pg act" id="pg-dashboard">
+    <div class="ph"><h1 id="greet">Assalamu'alaikum! 👋</h1><p>Semangat belajar hari ini, insyaAllah sukses!</p></div>
+    <div class="sr">
+      <div class="sc c1"><div class="si">📝</div><div class="sv" id="ds1">—</div><div class="sl2">Ujian Tersedia</div></div>
+      <div class="sc c2"><div class="si">✅</div><div class="sv" id="ds2">—</div><div class="sl2">Ujian Selesai</div></div>
+      <div class="sc c3"><div class="si">⭐</div><div class="sv" id="ds3">—</div><div class="sl2">Rata-rata Nilai</div></div>
+      <div class="sc c4"><div class="si">🏆</div><div class="sv" id="ds4">—</div><div class="sl2">Nilai Tertinggi</div></div>
+    </div>
+    <div class="cd"><div class="ct">📝 Ujian Aktif Hari Ini</div><div id="aktif-list"><div class="loading-box"><span class="spin"></span>Memuat dari database...</div></div></div>
+    <div class="cd"><div class="ct">📊 Hasil Ujian Terakhir</div><table class="tbl"><thead><tr><th>Mata Pelajaran</th><th>Jenis</th><th>Tanggal</th><th>Nilai</th><th>Status</th></tr></thead><tbody id="hasil-prev"><tr><td colspan="5" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="pg" id="pg-ujian">
+    <div class="ph"><h1>📝 Ujian Online</h1><p>Pilih ujian yang tersedia</p></div>
+    <div id="daftar-ujian"><div class="loading-box"><span class="spin"></span>Memuat ujian dari database...</div></div>
+  </div>
+
+  <div class="pg" id="pg-nilai">
+    <div class="ph"><h1>📊 Nilai & Hasil Ujian</h1><p>Semua hasil ujian Anda dari database</p></div>
+    <div class="cd"><table class="tbl"><thead><tr><th>Mata Pelajaran</th><th>Jenis</th><th>Tanggal</th><th>Benar</th><th>Nilai</th><th>Status</th></tr></thead><tbody id="nilai-tbl"><tr><td colspan="6" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="pg" id="pg-jadwal">
+    <div class="ph"><h1>📅 Jadwal Ujian</h1><p>Semua jadwal ujian dari database</p></div>
+    <div id="jadwal-list"><div class="loading-box"><span class="spin"></span>Memuat jadwal...</div></div>
+  </div>
+
+  <div class="pg" id="pg-profil">
+    <div class="ph"><h1>👤 Profil Saya</h1></div>
+    <div class="cd" style="max-width:460px;">
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <div style="width:78px;height:78px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:800;margin:0 auto .9rem;" id="pf-av">S</div>
+        <div style="font-size:1.15rem;font-weight:800;" id="pf-nm">—</div>
+        <div style="color:var(--mu);font-size:.83rem;">🎓 Siswa Aktif</div>
+      </div>
+      <div id="pf-data"></div>
+    </div>
+  </div>
+</main>
+
+<!-- EXAM -->
+<div class="ex-wrap" id="ex-wrap">
+  <div class="ex-hd">
+    <div><h3 id="ex-mapel">Mata Pelajaran</h3><p id="ex-meta">0 soal</p></div>
+    <div style="display:flex;align-items:center;gap:.8rem;">
+      <span style="font-size:.78rem;color:var(--mu);">⏱️ Sisa</span>
+      <div class="timer" id="ex-timer">60:00</div>
+      <button class="btn-sub" onclick="confirmSubmit()">✅ Kumpulkan</button>
+    </div>
+  </div>
+  <div class="ex-prog"><div class="ex-pf" id="ex-pf" style="width:0%"></div></div>
+  <div class="ex-body" id="ex-body"></div>
+  <div class="ex-nav">
+    <div class="sg" id="soal-grid"></div>
+    <div style="display:flex;gap:.6rem;">
+      <button class="btn" onclick="navSoal(-1)">← Prev</button>
+      <button class="btn" onclick="navSoal(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="res-wrap" id="res-wrap">
+  <div class="res-card">
+    <div class="res-circle" id="res-circle"><span id="res-score">0</span><span style="font-size:.75rem;font-weight:600;margin-top:.2rem;">Nilai</span></div>
+    <h2 id="res-title" style="margin-bottom:.4rem;"></h2>
+    <p id="res-sub" style="color:var(--mu);font-size:.87rem;margin-bottom:1rem;line-height:1.5;"></p>
+    <div class="res-grid">
+      <div><div class="rv" style="color:var(--hl)" id="rb">0</div><div class="rl">Benar</div></div>
+      <div><div class="rv" style="color:#fca5a5" id="rs">0</div><div class="rl">Salah</div></div>
+      <div><div class="rv" style="color:var(--mu)" id="rk">0</div><div class="rl">Kosong</div></div>
+    </div>
+    <div id="save-status" style="font-size:.8rem;color:var(--hl);margin-bottom:.8rem;"></div>
+    <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="lihatPembahasan()">📖 Pembahasan</button>
+      <button class="btn-sub" onclick="closeResult()">🏠 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- PEMBAHASAN -->
+<div id="bahas-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:500;display:none;overflow-y:auto;padding:1.5rem;">
+  <div style="max-width:700px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+      <h2 style="font-size:1.1rem;">📖 Pembahasan Jawaban</h2>
+      <button onclick="document.getElementById('bahas-modal').style.display='none'" style="background:rgba(255,255,255,.1);border:none;color:#fff;padding:.4rem .9rem;border-radius:8px;cursor:pointer;font-family:inherit;">✕ Tutup</button>
+    </div>
+    <div id="bahas-content"></div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let cu = Session.get();
+let cEx = null, cSoal = 0, jawaban = {}, timerInt = null, timeLeft = 0;
+let violations = 0, isExam = false;
+let ujianList = [], hasilList = [];
+
+// ===== INIT =====
+window.onload = async function() {
+  if (!Session.check()) return;
+  cu = Session.get();
+  document.getElementById('uav').textContent = cu.name[0].toUpperCase();
+  document.getElementById('unm').textContent = cu.name;
+  document.getElementById('pf-av').textContent = cu.name[0].toUpperCase();
+  document.getElementById('pf-nm').textContent = cu.name;
+  const h = new Date().getHours();
+  const g = h<12?"Assalamu'alaikum":h<15?"Selamat Siang":h<18?"Selamat Sore":"Selamat Malam";
+  document.getElementById('greet').textContent = g + ', ' + cu.name + ' 👋';
+  renderProfil();
+  await loadData();
+};
+
+function renderProfil() {
+  document.getElementById('pf-data').innerHTML = [
+    {lbl:'Kelas', val: cu.kelas || '—'},
+    {lbl:'NIS', val: cu.nis || '—'},
+    {lbl:'Username', val: cu.username},
+    {lbl:'Tahun Ajaran', val: '2025/2026'},
+    {lbl:'Status', val: '<span style="color:var(--hl)">✅ Aktif</span>'},
+  ].map(r=>`<div style="background:rgba(255,255,255,.04);border-radius:12px;padding:.8rem 1rem;display:flex;justify-content:space-between;margin-bottom:.6rem;"><span style="color:var(--mu);font-size:.83rem;">${r.lbl}</span><span style="font-weight:600;font-size:.83rem;">${r.val}</span></div>`).join('');
+}
+
+async function loadData() {
+  try {
+    // Load ujian aktif dari Supabase
+    ujianList = await sb.select('ujian', '?status=in.(aktif,selesai)&order=created_at.desc');
+    // Load hasil ujian siswa ini
+    hasilList = await sb.select('hasil_ujian', `?siswa_id=eq.${cu.id}&order=selesai_at.desc&select=*,ujian(mapel,jenis,kkm)`);
+    renderDash();
+    renderUjianPage();
+    renderNilai();
+    renderJadwal();
+  } catch(e) {
+    console.error(e);
+    showOfflineData();
+  }
+}
+
+function showOfflineData() {
+  // Fallback jika Supabase belum dikonfigurasi
+  ujianList = [
+    {id:'demo1',mapel:'Matematika',kelas:'XII',jenis:'UTS',durasi:60,jumlah_soal:20,status:'aktif',tanggal:'2026-05-30',kkm:70},
+    {id:'demo2',mapel:'Bahasa Indonesia',kelas:'XII',jenis:'UTS',durasi:45,jumlah_soal:15,status:'aktif',tanggal:'2026-05-30',kkm:75},
+  ];
+  hasilList = [];
+  renderDash(); renderUjianPage(); renderNilai(); renderJadwal();
+  showToast('⚠️ Mode offline — Supabase belum terkonfigurasi');
+}
+
+function renderDash() {
+  const aktif = ujianList.filter(u=>u.status==='aktif');
+  const selesaiIds = hasilList.map(h=>h.ujian_id);
+  const selesaiCount = hasilList.length;
+  const avgNilai = selesaiCount ? Math.round(hasilList.reduce((a,h)=>a+(h.nilai||0),0)/selesaiCount) : 0;
+  const maxNilai = selesaiCount ? Math.max(...hasilList.map(h=>h.nilai||0)) : 0;
+
+  document.getElementById('ds1').textContent = aktif.length;
+  document.getElementById('ds2').textContent = selesaiCount;
+  document.getElementById('ds3').textContent = avgNilai || '—';
+  document.getElementById('ds4').textContent = maxNilai || '—';
+
+  const sudahDikerjakan = new Set(hasilList.map(h=>h.ujian_id));
+  let html = aktif.filter(u=>!sudahDikerjakan.has(u.id)).map(u=>`
+    <div class="ui-item">
+      <div><div class="ui-name">📝 ${u.mapel} — ${u.jenis}</div>
+      <div class="ui-meta"><span class="mt">⏱️ ${u.durasi} mnt</span><span class="mt">📋 ${u.jumlah_soal} soal</span><span class="mt">📅 ${u.tanggal||'—'}</span><span class="bs ts">Tersedia</span></div></div>
+      <button class="btn" onclick="startUjian('${u.id}')">Mulai →</button>
+    </div>`).join('');
+  if(!html) html='<div style="text-align:center;padding:1.5rem;color:var(--mu);">Tidak ada ujian aktif hari ini ✅</div>';
+  document.getElementById('aktif-list').innerHTML = html;
+
+  let hp = hasilList.slice(0,3).map(h=>{
+    const kkm = h.ujian?.kkm || 70;
+    const lulus = h.nilai >= kkm;
+    const tgl = h.selesai_at ? new Date(h.selesai_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    return`<tr><td>${h.ujian?.mapel||'—'}</td><td>${h.ujian?.jenis||'—'}</td><td>${tgl}</td>
+      <td class="nv ${h.nilai>=80?'ok':h.nilai>=70?'md':'kl'}">${h.nilai}</td>
+      <td><span class="bs ${lulus?'ts':'lk'}">${lulus?'Lulus':'Remidi'}</span></td></tr>`;
+  }).join('');
+  document.getElementById('hasil-prev').innerHTML = hp || '<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:1rem;">Belum ada nilai</td></tr>';
+}
+
+function renderUjianPage() {
+  const sudah = new Set(hasilList.map(h=>h.ujian_id));
+  document.getElementById('daftar-ujian').innerHTML = ujianList.map(u=>{
+    const dikerjakan = sudah.has(u.id);
+    const hasil = hasilList.find(h=>h.ujian_id===u.id);
+    const btnTxt = dikerjakan ? `✅ Nilai: ${hasil?.nilai||'—'}` : u.status==='aktif' ? 'Mulai Ujian →' : '🔒 Terkunci';
+    const dis = dikerjakan || u.status!=='aktif';
+    return`<div class="cd" style="margin-bottom:.8rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;">
+        <div><div style="font-weight:700;margin-bottom:.35rem;">📝 ${u.mapel}</div>
+        <div class="ui-meta"><span class="mt">🏷️ ${u.jenis}</span><span class="mt">⏱️ ${u.durasi} mnt</span><span class="mt">📋 ${u.jumlah_soal} soal</span><span class="mt">KKM: ${u.kkm}</span></div></div>
+        <div style="display:flex;align-items:center;gap:.65rem;">
+          <span class="bs ${dikerjakan?'sl3':u.status==='aktif'?'ts':'lk'}">${dikerjakan?'selesai':u.status}</span>
+          <button class="btn" onclick="startUjian('${u.id}')" ${dis?'disabled':''}>${btnTxt}</button>
+        </div></div></div>`;
+  }).join('') || '<div style="text-align:center;padding:2rem;color:var(--mu);">Belum ada ujian tersedia</div>';
+}
+
+function renderNilai() {
+  document.getElementById('nilai-tbl').innerHTML = hasilList.map(h=>{
+    const kkm = h.ujian?.kkm||70;
+    const lulus = h.nilai>=kkm;
+    const tgl = h.selesai_at ? new Date(h.selesai_at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}) : '—';
+    return`<tr><td>${h.ujian?.mapel||'—'}</td><td>${h.ujian?.jenis||'—'}</td><td>${tgl}</td>
+      <td>${h.benar||'—'}/${h.total_soal||'—'}</td>
+      <td class="nv ${h.nilai>=80?'ok':h.nilai>=70?'md':'kl'}">${h.nilai}</td>
+      <td><span class="bs ${lulus?'ts':'lk'}">${lulus?'✅ Lulus':'❌ Remidi'}</span></td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada nilai tersimpan di database</td></tr>';
+}
+
+function renderJadwal() {
+  document.getElementById('jadwal-list').innerHTML = ujianList.map(u=>`
+    <div class="cd" style="margin-bottom:.65rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;">
+        <div><div style="font-weight:700;margin-bottom:.3rem;">📅 ${u.mapel} — ${u.jenis}</div>
+        <div style="font-size:.8rem;color:var(--mu);">${u.tanggal||'—'} · ${u.durasi} mnt · ${u.jumlah_soal} soal · KKM: ${u.kkm}</div></div>
+        <span class="bs ${u.status==='aktif'?'ts':u.status==='selesai'?'sl3':'lk'}">${u.status}</span>
+      </div></div>`).join('') || '<div style="text-align:center;padding:2rem;color:var(--mu);">Belum ada jadwal ujian</div>';
+}
+
+// ===== UJIAN ENGINE =====
+async function startUjian(ujianId) {
+  const u = ujianList.find(x=>x.id===ujianId);
+  if(!u) return;
+  if(!confirm(`⚠️ Perhatian!\n\nUjian: ${u.mapel} — ${u.jenis}\nDurasi: ${u.durasi} menit\nJumlah soal: ${u.jumlah_soal}\nKKM: ${u.kkm}\n\nJangan berpindah tab/window selama ujian!\n\nSiap mulai?`)) return;
+
+  // Load soal dari Supabase
+  let soalList = [];
+  try {
+    soalList = await sb.select('soal', `?ujian_id=eq.${ujianId}&order=urutan.asc`);
+    if(!soalList.length) {
+      // Coba ambil dari bank soal berdasarkan mapel
+      soalList = await sb.select('soal', `?mapel=eq.${encodeURIComponent(u.mapel)}&limit=${u.jumlah_soal}`);
+    }
+  } catch(e) {
+    // Fallback: gunakan soal demo
+    soalList = getDemoSoal(u.jumlah_soal, u.mapel);
+    showToast('⚠️ Menggunakan soal demo (Supabase belum terkonfigurasi)');
+  }
+
+  if(!soalList.length) {
+    alert('❌ Tidak ada soal untuk ujian ini. Hubungi guru pengampu.');
+    return;
+  }
+
+  cEx = {...u, soalList: shuffle(soalList).slice(0, u.jumlah_soal)};
+  jawaban = {}; cSoal = 0; violations = 0;
+  timeLeft = u.durasi * 60; isExam = true;
+
+  document.getElementById('ex-mapel').textContent = `${u.mapel} — ${u.jenis}`;
+  document.getElementById('ex-meta').textContent = `${cEx.soalList.length} soal · Kelas ${u.kelas}`;
+  document.getElementById('ex-wrap').classList.add('act');
+  renderSoal(); renderGrid(); startTimer();
+  document.addEventListener('visibilitychange', handleVis);
+  window.addEventListener('blur', handleBlur);
+}
+
+function getDemoSoal(n, mapel) {
+  const pool = [
+    {id:'d1',pertanyaan:'Hasil dari 3x + 7 = 22 adalah...',opsi_a:'x = 5',opsi_b:'x = 4',opsi_c:'x = 6',opsi_d:'x = 3',kunci:'A',pembahasan:'3x = 15, x = 5'},
+    {id:'d2',pertanyaan:'Nilai dari 2³ × 2⁴ adalah...',opsi_a:'128',opsi_b:'64',opsi_c:'256',opsi_d:'32',kunci:'A',pembahasan:'2⁷ = 128'},
+    {id:'d3',pertanyaan:'Nilai sin 30° adalah...',opsi_a:'½',opsi_b:'√3/2',opsi_c:'√2/2',opsi_d:'1',kunci:'A',pembahasan:'Sin 30° = 0.5 = ½'},
+    {id:'d4',pertanyaan:'Log₂8 adalah...',opsi_a:'3',opsi_b:'4',opsi_c:'2',opsi_d:'8',kunci:'A',pembahasan:'2³=8 → log₂8=3'},
+    {id:'d5',pertanyaan:'Luas lingkaran diameter 14cm (π=22/7)...',opsi_a:'154 cm²',opsi_b:'144 cm²',opsi_c:'164 cm²',opsi_d:'174 cm²',kunci:'A',pembahasan:'r=7, L=22/7×49=154'},
+    {id:'d6',pertanyaan:'Jumlah 1+2+3+...+100 adalah...',opsi_a:'5050',opsi_b:'5000',opsi_c:'4950',opsi_d:'5100',kunci:'A',pembahasan:'n(n+1)/2=5050'},
+    {id:'d7',pertanyaan:'Median dari 3,5,7,9,11 adalah...',opsi_a:'7',opsi_b:'5',opsi_c:'9',opsi_d:'6',kunci:'A',pembahasan:'Nilai tengah = 7'},
+    {id:'d8',pertanyaan:'Modus dari 2,3,3,4,5,3,6 adalah...',opsi_a:'3',opsi_b:'4',opsi_c:'5',opsi_d:'2',kunci:'A',pembahasan:'3 muncul 3x'},
+    {id:'d9',pertanyaan:'Rata-rata 10,20,30,40,50 adalah...',opsi_a:'30',opsi_b:'25',opsi_c:'35',opsi_d:'40',kunci:'A',pembahasan:'150/5=30'},
+    {id:'d10',pertanyaan:'Volume kubus rusuk 5cm adalah...',opsi_a:'125 cm³',opsi_b:'25 cm³',opsi_c:'75 cm³',opsi_d:'100 cm³',kunci:'A',pembahasan:'5³=125'},
+    {id:'d11',pertanyaan:'Turunan f(x)=x³+2x² adalah...',opsi_a:'3x²+4x',opsi_b:'2x²+4x',opsi_c:'3x+4',opsi_d:'x²+2x',kunci:'A',pembahasan:'3x²+4x (aturan pangkat)'},
+    {id:'d12',pertanyaan:'Integral ∫2x dx adalah...',opsi_a:'x²+C',opsi_b:'2x+C',opsi_c:'x+C',opsi_d:'2+C',kunci:'A',pembahasan:'∫2x dx = x²+C'},
+    {id:'d13',pertanyaan:'Cos 60° adalah...',opsi_a:'½',opsi_b:'√3/2',opsi_c:'1',opsi_d:'0',kunci:'A',pembahasan:'Cos 60° = ½'},
+    {id:'d14',pertanyaan:'Jumlah sudut dalam segitiga adalah...',opsi_a:'180°',opsi_b:'360°',opsi_c:'90°',opsi_d:'270°',kunci:'A',pembahasan:'Selalu 180°'},
+    {id:'d15',pertanyaan:'(-3)² adalah...',opsi_a:'9',opsi_b:'-9',opsi_c:'6',opsi_d:'-6',kunci:'A',pembahasan:'(-3)×(-3)=9'},
+    {id:'d16',pertanyaan:'Keliling persegi sisi 8cm adalah...',opsi_a:'32 cm',opsi_b:'16 cm',opsi_c:'64 cm',opsi_d:'24 cm',kunci:'A',pembahasan:'4×8=32'},
+    {id:'d17',pertanyaan:'Determinan [[2,1],[3,4]] adalah...',opsi_a:'5',opsi_b:'8',opsi_c:'7',opsi_d:'11',kunci:'A',pembahasan:'2×4-1×3=5'},
+    {id:'d18',pertanyaan:'Barisan geometri 2,6,18,54,... suku ke-5...',opsi_a:'162',opsi_b:'108',opsi_c:'54',opsi_d:'216',kunci:'A',pembahasan:'r=3, U5=2×81=162'},
+    {id:'d19',pertanyaan:'90° dalam radian adalah...',opsi_a:'π/2',opsi_b:'π',opsi_c:'2π',opsi_d:'π/4',kunci:'A',pembahasan:'90×π/180=π/2'},
+    {id:'d20',pertanyaan:'√(3²+4²) adalah...',opsi_a:'5',opsi_b:'7',opsi_c:'6',opsi_d:'4',kunci:'A',pembahasan:'√(9+16)=√25=5'},
+  ];
+  return shuffle([...pool]).slice(0, Math.min(n, pool.length));
+}
+
+function renderSoal() {
+  const s = cEx.soalList[cSoal];
+  const keys=['A','B','C','D'];
+  const opts = [s.opsi_a, s.opsi_b, s.opsi_c, s.opsi_d];
+  document.getElementById('ex-body').innerHTML=`<div class="sq">
+    <div class="sq-n">Soal ${cSoal+1} dari ${cEx.soalList.length}</div>
+    <div class="sq-t">${s.pertanyaan}</div>
+    <div class="ops">${opts.map((o,i)=>`
+      <div class="op ${jawaban[cSoal]===keys[i]?'sel':''}" onclick="pilih('${keys[i]}',this)">
+        <div class="ok2">${keys[i]}</div><div style="font-size:.88rem;line-height:1.5;">${o||'—'}</div></div>`).join('')}
+    </div></div>`;
+  document.getElementById('ex-pf').style.width = ((cSoal+1)/cEx.soalList.length*100)+'%';
+  renderGrid();
+}
+
+function pilih(key, el) {
+  jawaban[cSoal] = key;
+  document.querySelectorAll('.op').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel');
+  renderGrid();
+  if(cSoal < cEx.soalList.length-1) setTimeout(()=>{cSoal++;renderSoal();},380);
+}
+
+function navSoal(d) { cSoal=Math.max(0,Math.min(cEx.soalList.length-1,cSoal+d)); renderSoal(); }
+function renderGrid() {
+  document.getElementById('soal-grid').innerHTML = cEx.soalList.map((_,i)=>
+    `<div class="sd ${i===cSoal?'cur':jawaban[i]?'ans':''}" onclick="cSoal=${i};renderSoal()">${i+1}</div>`).join('');
+}
+
+function startTimer() {
+  updateTimer();
+  timerInt = setInterval(()=>{
+    timeLeft--;updateTimer();
+    if(timeLeft<=300) document.getElementById('ex-timer').classList.add('warn');
+    if(timeLeft<=0){clearInterval(timerInt);doSubmit(true);}
+  },1000);
+}
+function updateTimer(){
+  const m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+  const s=(timeLeft%60).toString().padStart(2,'0');
+  document.getElementById('ex-timer').textContent=`${m}:${s}`;
+}
+
+function confirmSubmit() {
+  const ans=Object.keys(jawaban).length, tot=cEx.soalList.length;
+  if(ans<tot){if(!confirm(`Masih ada ${tot-ans} soal belum dijawab!\nYakin kumpulkan?`))return;}
+  doSubmit();
+}
+
+async function doSubmit(auto=false) {
+  clearInterval(timerInt); isExam=false;
+  document.removeEventListener('visibilitychange',handleVis);
+  window.removeEventListener('blur',handleBlur);
+  document.getElementById('ex-wrap').classList.remove('act');
+
+  let benar=0;
+  cEx.soalList.forEach((s,i)=>{if(jawaban[i]===s.kunci)benar++;});
+  const tot=cEx.soalList.length;
+  const ans=Object.keys(jawaban).length;
+  const nilai=Math.round(benar/tot*100);
+  const salah=ans-benar;
+  const kosong=tot-ans;
+
+  document.getElementById('res-score').textContent=nilai;
+  document.getElementById('rb').textContent=benar;
+  document.getElementById('rs').textContent=salah;
+  document.getElementById('rk').textContent=kosong;
+  const lulus=nilai>=(cEx.kkm||70);
+  document.getElementById('res-circle').className='res-circle '+(lulus?'ok':'fail');
+  document.getElementById('res-title').textContent=lulus?'🎉 Alhamdulillah, Lulus!':'😔 Perlu Remidi';
+  document.getElementById('res-sub').textContent=`${cEx.mapel} — ${cEx.jenis} | ${benar}/${tot} benar | KKM: ${cEx.kkm}`;
+  document.getElementById('res-wrap').classList.add('act');
+
+  // SIMPAN KE SUPABASE
+  document.getElementById('save-status').innerHTML='<span class="spin"></span> Menyimpan nilai ke database...';
+  try {
+    await sb.insert('hasil_ujian', {
+      ujian_id: cEx.id,
+      siswa_id: cu.id,
+      jawaban: jawaban,
+      nilai: nilai,
+      benar: benar,
+      salah: salah,
+      total_soal: tot,
+      pelanggaran: violations,
+      durasi_pengerjaan: (cEx.durasi*60) - timeLeft
+    });
+    document.getElementById('save-status').textContent='✅ Nilai tersimpan di database!';
+    await loadData(); // refresh data
+  } catch(e) {
+    document.getElementById('save-status').textContent='⚠️ Gagal simpan ke database (Supabase belum dikonfigurasi)';
+    console.error(e);
+  }
+}
+
+function closeResult(){document.getElementById('res-wrap').classList.remove('act');showPg2('nilai');}
+
+function lihatPembahasan(){
+  const keys=['A','B','C','D'];
+  let html=cEx.soalList.map((s,i)=>{
+    const j=jawaban[i]||'—';
+    const ok=jawaban[i]===s.kunci;
+    const opts=[s.opsi_a,s.opsi_b,s.opsi_c,s.opsi_d];
+    return`<div style="background:var(--card);border:1px solid ${ok?'rgba(82,183,136,.3)':'rgba(239,68,68,.3)'};border-radius:14px;padding:1.2rem;margin-bottom:.8rem;">
+      <div style="font-size:.72rem;font-weight:700;color:${ok?'var(--hl)':'#fca5a5'};margin-bottom:.5rem;">${ok?'✅ BENAR':'❌ SALAH'} — Soal ${i+1}</div>
+      <div style="font-size:.9rem;margin-bottom:.8rem;">${s.pertanyaan}</div>
+      ${opts.map((o,k)=>`<div style="padding:.4rem .8rem;border-radius:8px;margin-bottom:.3rem;font-size:.82rem;background:${keys[k]===s.kunci?'rgba(82,183,136,.15)':keys[k]===j&&keys[k]!==s.kunci?'rgba(239,68,68,.1)':'rgba(255,255,255,.03)'};">${keys[k]}. ${o||'—'} ${keys[k]===s.kunci?'✅':keys[k]===j&&keys[k]!==s.kunci?'❌':''}</div>`).join('')}
+      <div style="margin-top:.6rem;padding:.6rem .85rem;background:rgba(212,168,67,.08);border-radius:8px;font-size:.8rem;color:rgba(255,255,255,.7);">💡 ${s.pembahasan||'Jawaban: '+s.kunci}</div>
+      <div style="margin-top:.4rem;font-size:.78rem;color:var(--mu);">Jawaban Anda: <strong style="color:${ok?'var(--hl)':'#fca5a5'}">${j}</strong> | Kunci: <strong style="color:var(--hl)">${s.kunci}</strong></div>
+    </div>`;
+  }).join('');
+  document.getElementById('bahas-content').innerHTML=html;
+  document.getElementById('res-wrap').classList.remove('act');
+  document.getElementById('bahas-modal').style.display='block';
+}
+
+// ANTI CHEAT
+function handleVis(){if(document.hidden&&isExam)triggerViolation();}
+function handleBlur(){if(isExam)triggerViolation();}
+function triggerViolation(){
+  violations++;
+  const b=document.getElementById('ac-banner');
+  document.getElementById('vc').textContent=violations;
+  b.style.display='block';setTimeout(()=>b.style.display='none',4000);
+  // Log ke Supabase jika sudah terkonfigurasi
+  try{ sb.insert('log_aktivitas',{user_id:cu.id,aksi:'pelanggaran_tab',keterangan:`Pelanggaran ke-${violations} saat ujian ${cEx?.mapel}`}); }catch(e){}
+  if(violations>=3)alert('⚠️ PERINGATAN KERAS!\nAnda sudah 3x berpindah tab. Tindakan ini dilaporkan ke pengawas!');
+}
+
+function showPg(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.mi').forEach(m=>m.classList.remove('act'));
+  document.getElementById('pg-'+id).classList.add('act');
+  if(el)el.classList.add('act');
+}
+function showPg2(id){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));document.getElementById('pg-'+id).classList.add('act');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3500);}
+function logout(){if(confirm('Keluar?')){Session.clear();window.location.href='../index.html';}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+</script>
+</body>
+</html>

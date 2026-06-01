@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MAS At-Tahzib Kekait — Ujian Online</title>
+<script src="supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hl:#52b788;--hm:#2d6a4f;--em:#d4a843;--el:#f4c842;--bg:#0f2d1f;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#faf9f6;min-height:100vh;overflow-x:hidden;}
+.bg-fixed{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 0%,#2d6a4f44,transparent),radial-gradient(ellipse 60% 80% at 80% 100%,#1a4a3a66,transparent);}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.2;}
+.o1{width:500px;height:500px;background:#52b788;top:-100px;left:-100px;}
+.o2{width:400px;height:400px;background:#d4a843;bottom:-100px;right:-50px;}
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(82,183,136,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(82,183,136,.06) 1px,transparent 1px);background-size:60px 60px;}
+nav{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 2.5rem;border-bottom:1px solid rgba(82,183,136,.15);backdrop-filter:blur(12px);}
+.nav-brand{display:flex;align-items:center;gap:.75rem;}
+.nav-logo{width:44px;height:44px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;}
+.nav-title{font-size:.85rem;font-weight:700;color:var(--el);}
+.nav-sub{font-size:.68rem;color:rgba(255,255,255,.45);letter-spacing:.06em;}
+.nav-btn{background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.6rem 1.4rem;border-radius:10px;font-family:inherit;font-weight:600;font-size:.85rem;cursor:pointer;transition:.2s;}
+.nav-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(82,183,136,.35);}
+.hero{position:relative;z-index:5;text-align:center;padding:5rem 1.5rem 3rem;}
+.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(82,183,136,.12);border:1px solid rgba(82,183,136,.3);border-radius:50px;padding:.4rem 1rem;font-size:.78rem;color:var(--hl);margin-bottom:2rem;}
+.badge-dot{width:6px;height:6px;border-radius:50%;background:var(--hl);animation:pulse 2s infinite;}
+.arabic{font-family:'Amiri',serif;font-size:2rem;color:var(--el);margin-bottom:.5rem;}
+h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;line-height:1.1;margin-bottom:1.2rem;}
+h1 span{background:linear-gradient(135deg,var(--hl),var(--em));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.6);max-width:560px;margin:0 auto 2.5rem;line-height:1.7;}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-primary{background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.85rem 2rem;border-radius:12px;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;transition:.25s;text-decoration:none;display:inline-block;}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(82,183,136,.4);}
+.btn-ghost{background:transparent;color:#faf9f6;border:1.5px solid rgba(255,255,255,.25);padding:.85rem 2rem;border-radius:12px;font-family:inherit;font-weight:600;font-size:1rem;cursor:pointer;transition:.25s;text-decoration:none;display:inline-block;}
+.btn-ghost:hover{border-color:var(--hl);color:var(--hl);}
+.stats{position:relative;z-index:5;display:flex;justify-content:center;gap:3rem;flex-wrap:wrap;padding:2rem 1.5rem;}
+.stat-num{font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--hl),var(--em));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:.75rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.05em;}
+.section{position:relative;z-index:5;padding:4rem 1.5rem;max-width:1100px;margin:0 auto;}
+.sec-title{text-align:center;margin-bottom:3rem;}
+.sec-title h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;margin-bottom:.5rem;}
+.sec-title p{color:rgba(255,255,255,.5);font-size:.9rem;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;}
+.feat{background:rgba(255,255,255,.04);border:1px solid rgba(82,183,136,.15);border-radius:20px;padding:1.8rem;transition:.3s;}
+.feat:hover{transform:translateY(-4px);border-color:rgba(82,183,136,.35);background:rgba(82,183,136,.06);}
+.feat-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;}
+.i1{background:rgba(82,183,136,.15)}.i2{background:rgba(212,168,67,.15)}.i3{background:rgba(99,102,241,.15)}.i4{background:rgba(239,68,68,.15)}.i5{background:rgba(20,184,166,.15)}.i6{background:rgba(249,115,22,.15)}
+.feat h3{font-size:.95rem;font-weight:700;margin-bottom:.4rem;}
+.feat p{font-size:.83rem;color:rgba(255,255,255,.5);line-height:1.6;}
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;}
+.role-card{background:rgba(255,255,255,.04);border:1px solid rgba(82,183,136,.12);border-radius:16px;padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:.3s;}
+.role-card:hover{border-color:var(--em);background:rgba(212,168,67,.07);transform:translateY(-3px);}
+.role-icon{font-size:2rem;margin-bottom:.75rem;}
+.role-name{font-weight:700;font-size:.9rem;margin-bottom:.2rem;}
+.role-desc{font-size:.73rem;color:rgba(255,255,255,.4);}
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;}
+.modal-ov.active{display:flex;}
+.modal{background:#0f2d1f;border:1px solid rgba(82,183,136,.25);border-radius:24px;padding:2.5rem;width:100%;max-width:420px;position:relative;animation:mIn .3s ease;}
+@keyframes mIn{from{transform:scale(.95) translateY(10px);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.08);border:none;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;}
+.modal h2{font-size:1.4rem;font-weight:800;margin-bottom:.2rem;}
+.modal-sub{font-size:.82rem;color:rgba(255,255,255,.5);margin-bottom:1.8rem;}
+.fg{margin-bottom:1.1rem;}
+.fg label{display:block;font-size:.8rem;font-weight:600;color:rgba(255,255,255,.65);margin-bottom:.35rem;}
+.fg input,.fg select{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(82,183,136,.2);border-radius:10px;padding:.7rem .9rem;color:#fff;font-family:inherit;font-size:.92rem;outline:none;transition:.2s;}
+.fg input:focus,.fg select:focus{border-color:var(--hl);background:rgba(82,183,136,.08);}
+.fg select option{background:#1a4a3a;}
+.btn-login{width:100%;background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.85rem;border-radius:12px;font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer;transition:.25s;margin-top:.4rem;position:relative;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(82,183,136,.4);}
+.btn-login:disabled{opacity:.7;cursor:not-allowed;transform:none;}
+.err-msg{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:.6rem .9rem;font-size:.8rem;color:#fca5a5;margin-top:.8rem;display:none;}
+.info-box{background:rgba(212,168,67,.08);border:1px solid rgba(212,168,67,.2);border-radius:10px;padding:.75rem 1rem;font-size:.78rem;color:rgba(255,255,255,.6);margin-top:1rem;line-height:1.6;}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:.4rem;}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{position:relative;z-index:5;text-align:center;padding:2.5rem 1.5rem;border-top:1px solid rgba(82,183,136,.1);color:rgba(255,255,255,.3);font-size:.8rem;}
+footer .fa{font-family:'Amiri',serif;font-size:1.1rem;color:var(--em);margin-bottom:.4rem;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@media(max-width:600px){nav{padding:1rem;}.hero{padding:3rem 1rem 2rem;}.stats{gap:1.5rem;}}
+</style>
+</head>
+<body>
+<div class="bg-fixed"><div class="orb o1"></div><div class="orb o2"></div></div>
+<div class="grid-bg"></div>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">🕌</div>
+    <div>
+      <div class="nav-title">MAS AT-TAHZIB KEKAIT</div>
+      <div class="nav-sub">GUNUNG SARI · LOMBOK BARAT · NTB</div>
+    </div>
+  </div>
+  <button class="nav-btn" onclick="openModal()">Login →</button>
+</nav>
+
+<section class="hero">
+  <div class="badge"><span class="badge-dot"></span>Sistem Ujian Online</div>
+  <div class="arabic">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</div>
+  <h1>Platform <span>Ujian & Pembelajaran</span><br>Digital Islami</h1>
+  <p class="hero-sub">Sistem ujian online terintegrasi untuk MAS At-Tahzib Kekait. Semua data tersimpan aman di Supabase database.</p>
+  <div class="hero-btns">
+    <button class="btn-primary" onclick="openModal()">🎓 Mulai Ujian Sekarang</button>
+    <a href="#fitur" class="btn-ghost">Lihat Fitur ↓</a>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s1">—</div><div class="stat-label">Siswa Terdaftar</div></div>
+  <div class="stat"><div class="stat-num" id="s2">—</div><div class="stat-label">Ujian Selesai</div></div>
+  <div class="stat"><div class="stat-num" id="s3">—</div><div class="stat-label">Bank Soal</div></div>
+  <div class="stat"><div class="stat-num">24/7</div><div class="stat-label">Online</div></div>
+</div>
+
+<section class="section" id="fitur">
+  <div class="sec-title"><h2>Fitur Unggulan</h2><p>Teknologi modern untuk pendidikan islami yang lebih baik</p></div>
+  <div class="features-grid">
+    <div class="feat"><div class="feat-icon i1">🛡️</div><h3>Anti-Contek Otomatis</h3><p>Deteksi pindah tab, peringatan otomatis, dan log pelanggaran tersimpan ke database.</p></div>
+    <div class="feat"><div class="feat-icon i2">⏱️</div><h3>Timer Ujian</h3><p>Countdown otomatis. Auto-submit saat waktu habis. Hasil langsung ke database.</p></div>
+    <div class="feat"><div class="feat-icon i3">🗄️</div><h3>Database Supabase</h3><p>Semua data — soal, ujian, nilai, log — tersimpan aman di Supabase PostgreSQL.</p></div>
+    <div class="feat"><div class="feat-icon i4">👁️</div><h3>Monitoring Realtime</h3><p>Pengawas & guru memantau status ujian siswa langsung dari database.</p></div>
+    <div class="feat"><div class="feat-icon i5">📥</div><h3>Import CSV</h3><p>Admin bisa import ratusan data siswa & soal sekaligus via file CSV ke database.</p></div>
+    <div class="feat"><div class="feat-icon i6">📱</div><h3>Multi Perangkat</h3><p>Bisa diakses dari HP, tablet, atau laptop. Cocok untuk Cloudflare Pages gratis.</p></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="sec-title"><h2>Masuk Sebagai</h2><p>Dashboard khusus setiap peran</p></div>
+  <div class="roles-grid">
+    <div class="role-card" onclick="openModal('admin')"><div class="role-icon">⚙️</div><div class="role-name">Admin</div><div class="role-desc">Kelola pengguna & sistem</div></div>
+    <div class="role-card" onclick="openModal('guru')"><div class="role-icon">👨‍🏫</div><div class="role-name">Guru / Ustadz</div><div class="role-desc">Buat soal & pantau ujian</div></div>
+    <div class="role-card" onclick="openModal('siswa')"><div class="role-icon">🎓</div><div class="role-name">Siswa</div><div class="role-desc">Kerjakan ujian online</div></div>
+    <div class="role-card" onclick="openModal('pengawas')"><div class="role-icon">👁️</div><div class="role-name">Pengawas</div><div class="role-desc">Monitor ujian realtime</div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="fa">اِقْرَأْ بِاسْمِ رَبِّكَ الَّذِيْ خَلَقَ</div>
+  © 2026 MAS At-Tahzib Kekait · Gunung Sari · Lombok Barat · NTB<br>
+  <small style="opacity:.6">Powered by Supabase + Cloudflare Pages</small>
+</footer>
+
+<div class="modal-ov" id="modal" onclick="closeModalOut(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>🕌 Login</h2>
+    <p class="modal-sub">MAS At-Tahzib Kekait — Ujian Online</p>
+    <div class="fg">
+      <label>Peran</label>
+      <select id="role-select">
+        <option value="siswa">🎓 Siswa</option>
+        <option value="guru">👨‍🏫 Guru / Ustadz</option>
+        <option value="pengawas">👁️ Pengawas</option>
+        <option value="admin">⚙️ Admin</option>
+      </select>
+    </div>
+    <div class="fg"><label>Username / NIS</label><input type="text" id="login-user" placeholder="Masukkan username..." autocomplete="username"></div>
+    <div class="fg"><label>Password</label><input type="password" id="login-pass" placeholder="Masukkan password..." autocomplete="current-password"></div>
+    <div class="err-msg" id="err-msg"></div>
+    <button class="btn-login" id="btn-login" onclick="doLogin()">Masuk →</button>
+    <div class="info-box">
+      💡 <strong>Demo Login:</strong><br>
+      admin / admin123 &nbsp;·&nbsp; guru / guru123<br>
+      siswa / siswa123 &nbsp;·&nbsp; pengawas / awas123<br>
+      <small style="opacity:.7;">⚠️ Demo hanya berfungsi sebelum Supabase dikonfigurasi</small>
+    </div>
+  </div>
+</div>
+
+<script>
+// Demo users fallback (sebelum Supabase dikonfigurasi)
+const DEMO={
+  admin:   {pass:'admin123',role:'admin',    name:'Administrator'},
+  guru:    {pass:'guru123', role:'guru',     name:'Ustadz Demo'},
+  siswa:   {pass:'siswa123',role:'siswa',    name:'Ahmad Fauzi'},
+  pengawas:{pass:'awas123', role:'pengawas', name:'Pengawas Ujian'},
+};
+
+function openModal(role='siswa'){
+  document.getElementById('modal').classList.add('active');
+  document.getElementById('role-select').value=role;
+  document.getElementById('err-msg').style.display='none';
+  setTimeout(()=>document.getElementById('login-user').focus(),300);
+}
+function closeModal(){document.getElementById('modal').classList.remove('active');}
+function closeModalOut(e){if(e.target===document.getElementById('modal'))closeModal();}
+
+async function doLogin(){
+  const username=document.getElementById('login-user').value.trim();
+  const password=document.getElementById('login-pass').value;
+  const err=document.getElementById('err-msg');
+  const btn=document.getElementById('btn-login');
+  err.style.display='none';
+  if(!username||!password){err.textContent='⚠️ Isi username dan password!';err.style.display='block';return;}
+
+  btn.disabled=true;
+  btn.innerHTML='<span class="spin"></span>Memeriksa...';
+
+  try {
+    // Coba login via Supabase
+    const user = await sb.login(username, password);
+    if(user){
+      Session.set(user);
+      redirectByRole(user.role);
+      return;
+    }
+  } catch(e) {
+    // Supabase belum dikonfigurasi — coba demo login
+    console.warn('Supabase login failed, trying demo:', e);
+  }
+
+  // Fallback demo login
+  const demo=DEMO[username];
+  if(demo && demo.pass===password){
+    Session.set({id:'demo-'+username, username, name:demo.name, role:demo.role, kelas:'XII IPA 1', nis:'20240001'});
+    redirectByRole(demo.role);
+    return;
+  }
+
+  err.textContent='❌ Username atau password salah.';
+  err.style.display='block';
+  btn.disabled=false;
+  btn.innerHTML='Masuk →';
+}
+
+function redirectByRole(role){
+  const map={admin:'pages/admin.html',guru:'pages/guru.html',siswa:'pages/siswa.html',pengawas:'pages/pengawas.html'};
+  window.location.href=map[role]||'pages/siswa.html';
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('modal').classList.contains('active'))doLogin();
+});
+
+// Load stats dari Supabase
+async function loadStats(){
+  try{
+    const [siswa,hasil,soal]=await Promise.all([
+      sb.select('users','?role=eq.siswa&select=id'),
+      sb.select('hasil_ujian','?select=id'),
+      sb.select('soal','?select=id'),
+    ]);
+    animCount(document.getElementById('s1'),siswa.length);
+    animCount(document.getElementById('s2'),hasil.length);
+    animCount(document.getElementById('s3'),soal.length);
+  }catch(e){
+    // Fallback angka demo
+    animCount(document.getElementById('s1'),87);
+    animCount(document.getElementById('s2'),342);
+    animCount(document.getElementById('s3'),520);
+  }
+}
+
+function animCount(el,target){
+  if(target===0){el.textContent='0';return;}
+  let c=0;const step=Math.ceil(target/50);
+  const t=setInterval(()=>{c=Math.min(c+step,target);el.textContent=c;if(c>=target)clearInterval(t);},25);
+}
+
+window.addEventListener('load', loadStats);
+</script>
+</body>
+</html>

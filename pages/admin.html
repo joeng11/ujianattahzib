@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard Admin — MAS At-Tahzib</title>
+<script src="../supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--hl:#52b788;--hm:#2d6a4f;--em:#d4a843;--el:#f4c842;--bg:#0f1a14;--card:#111f17;--bd:rgba(82,183,136,.15);--mu:rgba(255,255,255,.5);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:#faf9f6;min-height:100vh;display:flex;}
+.sidebar{width:235px;min-height:100vh;background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:50;}
+.sl{padding:1.3rem 1rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:.7rem;}
+.sl-ic{width:38px;height:38px;background:linear-gradient(135deg,var(--hl),var(--em));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;}
+.sl-t{font-size:.76rem;font-weight:700;color:var(--el);}.sl-s{font-size:.63rem;color:var(--mu);}
+.sm{flex:1;padding:.85rem .65rem;display:flex;flex-direction:column;gap:.2rem;}
+.ml{font-size:.62rem;font-weight:700;color:var(--mu);letter-spacing:.08em;text-transform:uppercase;padding:.45rem .65rem;margin-top:.4rem;}
+.mi{display:flex;align-items:center;gap:.65rem;padding:.65rem .7rem;border-radius:10px;cursor:pointer;font-size:.86rem;color:rgba(255,255,255,.6);border:none;background:transparent;width:100%;text-align:left;transition:.2s;}
+.mi:hover{background:rgba(82,183,136,.1);color:#fff;}.mi.act{background:rgba(82,183,136,.15);color:var(--hl);font-weight:700;}
+.ic{width:20px;text-align:center;}
+.su{padding:.85rem .65rem;border-top:1px solid var(--bd);}
+.uc{display:flex;align-items:center;gap:.65rem;padding:.65rem;background:rgba(212,168,67,.07);border-radius:12px;}
+.ua{width:34px;height:34px;background:linear-gradient(135deg,var(--em),#f4a010);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.un{font-size:.8rem;font-weight:600;}.ur{font-size:.68rem;color:var(--mu);}
+.main{margin-left:235px;flex:1;padding:1.8rem;}
+.pg{display:none;}.pg.act{display:block;}
+.ph{margin-bottom:1.8rem;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.ph-t h1{font-size:1.5rem;font-weight:800;margin-bottom:.2rem;}.ph-t p{color:var(--mu);font-size:.88rem;}
+.btn{background:linear-gradient(135deg,var(--hl),var(--hm));color:#fff;border:none;padding:.6rem 1.2rem;border-radius:11px;font-family:inherit;font-weight:700;font-size:.85rem;cursor:pointer;transition:.2s;}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 20px rgba(82,183,136,.35);}
+.btn-sec{background:rgba(255,255,255,.07);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.12);padding:.5rem 1rem;border-radius:10px;font-family:inherit;font-weight:600;font-size:.82rem;cursor:pointer;transition:.2s;}
+.btn-sec:hover{background:rgba(255,255,255,.12);}
+.btn-del{background:rgba(239,68,68,.1);color:#fca5a5;border:1px solid rgba(239,68,68,.2);padding:.4rem .85rem;border-radius:8px;font-family:inherit;font-weight:600;font-size:.78rem;cursor:pointer;transition:.2s;}
+.btn-del:hover{background:rgba(239,68,68,.2);}
+.btn-edit{background:rgba(99,102,241,.12);color:#a5b4fc;border:1px solid rgba(99,102,241,.2);padding:.4rem .85rem;border-radius:8px;font-family:inherit;font-weight:600;font-size:.78rem;cursor:pointer;transition:.2s;}
+.sr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.9rem;margin-bottom:1.8rem;}
+.sc{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:1.1rem;position:relative;overflow:hidden;}
+.sc::after{content:attr(data-e);position:absolute;bottom:-5px;right:8px;font-size:2.5rem;opacity:.08;}
+.sv{font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--hl),var(--em));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.sl2{font-size:.72rem;color:var(--mu);margin-top:.2rem;}
+.cd{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:1.4rem;margin-bottom:1.4rem;}
+.ct{font-size:.95rem;font-weight:700;margin-bottom:1.1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;font-size:.71rem;font-weight:700;color:var(--mu);text-transform:uppercase;padding:.7rem .9rem;border-bottom:1px solid var(--bd);}
+.tbl td{padding:.78rem .9rem;border-bottom:1px solid rgba(82,183,136,.06);font-size:.85rem;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:.22rem .65rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+.badge.aktif{background:rgba(82,183,136,.15);color:var(--hl);}
+.badge.nonaktif{background:rgba(239,68,68,.1);color:#fca5a5;}
+.badge.guru{background:rgba(99,102,241,.15);color:#a5b4fc;}
+.badge.siswa{background:rgba(20,184,166,.15);color:#5eead4;}
+.badge.admin{background:rgba(212,168,67,.15);color:var(--el);}
+.badge.pengawas{background:rgba(249,115,22,.15);color:#fb923c;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:580px){.fgrid{grid-template-columns:1fr;}}
+.fg{margin-bottom:1rem;}
+.fg label{display:block;font-size:.79rem;font-weight:600;color:rgba(255,255,255,.65);margin-bottom:.32rem;}
+.fg input,.fg select{width:100%;background:rgba(255,255,255,.06);border:1.5px solid rgba(82,183,136,.2);border-radius:10px;padding:.65rem .9rem;color:#fff;font-family:inherit;font-size:.9rem;outline:none;transition:.2s;}
+.fg input:focus,.fg select:focus{border-color:var(--hl);background:rgba(82,183,136,.06);}
+.fg select option{background:#1a4a3a;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(82,183,136,.3);border-top-color:var(--hl);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:.35rem;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.loading-box{text-align:center;padding:1.5rem;color:var(--mu);font-size:.85rem;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#1a4a3a;border:1px solid rgba(82,183,136,.3);border-radius:12px;padding:.85rem 1.2rem;font-size:.85rem;font-weight:600;color:var(--hl);z-index:999;display:none;}
+.cfg-item{display:flex;align-items:center;justify-content:space-between;padding:.9rem 0;border-bottom:1px solid rgba(82,183,136,.08);}
+.cfg-item:last-child{border-bottom:none;}
+.cfg-lbl{font-size:.87rem;font-weight:600;}.cfg-desc{font-size:.74rem;color:var(--mu);margin-top:.1rem;}
+.tog{position:relative;width:42px;height:23px;cursor:pointer;}
+.tog input{opacity:0;width:0;height:0;}
+.tog-track{position:absolute;inset:0;background:rgba(255,255,255,.1);border-radius:50px;transition:.3s;}
+.tog input:checked+.tog-track{background:var(--hl);}
+.tog-thumb{position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.3s;}
+.tog input:checked~.tog-thumb{left:22px;}
+.import-area{border:2px dashed rgba(82,183,136,.3);border-radius:14px;padding:2rem;text-align:center;cursor:pointer;transition:.2s;}
+.import-area:hover{border-color:var(--hl);background:rgba(82,183,136,.05);}
+.sb-code{background:rgba(0,0,0,.35);border-radius:12px;padding:1rem;font-size:.69rem;overflow-x:auto;line-height:1.65;color:rgba(255,255,255,.7);white-space:pre;font-family:monospace;}
+.act-item{display:flex;gap:.75rem;padding:.65rem 0;border-bottom:1px solid rgba(82,183,136,.07);}
+.act-item:last-child{border-bottom:none;}
+.act-dot{width:7px;height:7px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<aside class="sidebar">
+  <div class="sl"><div class="sl-ic">🕌</div><div><div class="sl-t">MAS AT-TAHZIB</div><div class="sl-s">Panel Admin</div></div></div>
+  <nav class="sm">
+    <div class="ml">Manajemen</div>
+    <button class="mi act" onclick="showPg('dashboard',this)"><span class="ic">🏠</span>Overview</button>
+    <button class="mi" onclick="showPg('pengguna',this)"><span class="ic">👥</span>Kelola Pengguna</button>
+    <button class="mi" onclick="showPg('import-siswa',this)"><span class="ic">📥</span>Import Siswa CSV</button>
+    <button class="mi" onclick="showPg('kelas',this)"><span class="ic">🏫</span>Data Kelas</button>
+    <button class="mi" onclick="showPg('mapel',this)"><span class="ic">📚</span>Mata Pelajaran</button>
+    <div class="ml">Sistem</div>
+    <button class="mi" onclick="showPg('aktivitas',this)"><span class="ic">📋</span>Log Aktivitas</button>
+    <button class="mi" onclick="showPg('pengaturan',this)"><span class="ic">⚙️</span>Pengaturan</button>
+    <button class="mi" onclick="showPg('supabase',this)"><span class="ic">🔗</span>Setup Database</button>
+    <div class="ml">Akun</div>
+    <button class="mi" onclick="logout()"><span class="ic">🚪</span>Keluar</button>
+  </nav>
+  <div class="su"><div class="uc"><div class="ua">A</div><div><div class="un">Administrator</div><div class="ur">⚙️ Super Admin</div></div></div></div>
+</aside>
+
+<main class="main">
+
+<!-- OVERVIEW -->
+<div class="pg act" id="pg-dashboard">
+  <div class="ph"><div class="ph-t"><h1>⚙️ Panel Administrator</h1><p>MAS At-Tahzib Kekait — Data realtime dari Supabase</p></div>
+  <button class="btn" onclick="loadAll()">🔄 Refresh Data</button></div>
+  <div class="sr">
+    <div class="sc" data-e="🎓"><div class="sv" id="ov-siswa">—</div><div class="sl2">Total Siswa</div></div>
+    <div class="sc" data-e="👨‍🏫"><div class="sv" id="ov-guru">—</div><div class="sl2">Guru/Ustadz</div></div>
+    <div class="sc" data-e="📝"><div class="sv" id="ov-ujian">—</div><div class="sl2">Total Ujian</div></div>
+    <div class="sc" data-e="📚"><div class="sv" id="ov-soal">—</div><div class="sl2">Bank Soal</div></div>
+    <div class="sc" data-e="✅"><div class="sv" id="ov-hasil">—</div><div class="sl2">Hasil Ujian</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;">
+    <div class="cd"><div class="ct">📊 Statistik Database</div><div id="ov-stats" class="loading-box"><span class="spin"></span>Memuat...</div></div>
+    <div class="cd"><div class="ct">🕒 Log Aktivitas Terbaru</div><div id="ov-log" class="loading-box"><span class="spin"></span>Memuat...</div></div>
+  </div>
+</div>
+
+<!-- PENGGUNA -->
+<div class="pg" id="pg-pengguna">
+  <div class="ph"><div class="ph-t"><h1>👥 Kelola Pengguna</h1><p>Data tersimpan langsung ke Supabase database</p></div>
+  <button class="btn" onclick="toggleFormUser()">+ Tambah Pengguna</button></div>
+
+  <div id="form-user" style="display:none;" class="cd" style="max-width:580px;margin-bottom:1.4rem;">
+    <div style="font-weight:700;margin-bottom:1rem;" id="form-user-title">Tambah Pengguna Baru</div>
+    <div class="fgrid">
+      <div class="fg"><label>Nama Lengkap</label><input type="text" id="u-nama" placeholder="Nama lengkap..."></div>
+      <div class="fg"><label>Username</label><input type="text" id="u-user" placeholder="username (huruf kecil)..."></div>
+      <div class="fg"><label>Password</label><input type="password" id="u-pass" placeholder="Password..."></div>
+      <div class="fg"><label>Peran</label>
+        <select id="u-role" onchange="toggleKelas()">
+          <option value="siswa">🎓 Siswa</option>
+          <option value="guru">👨‍🏫 Guru</option>
+          <option value="pengawas">👁️ Pengawas</option>
+          <option value="admin">⚙️ Admin</option>
+        </select></div>
+      <div class="fg" id="fg-kelas"><label>Kelas</label>
+        <select id="u-kelas"><option>X IPA 1</option><option>X IPA 2</option><option>XI IPA 1</option><option>XI IPA 2</option><option>XII IPA 1</option><option>XII IPA 2</option></select></div>
+      <div class="fg"><label>NIS / NIP</label><input type="text" id="u-nis" placeholder="Nomor induk..."></div>
+    </div>
+    <div style="display:flex;gap:.65rem;align-items:center;">
+      <button class="btn" onclick="simpanUser()" id="btn-simpan-user">💾 Simpan ke Database</button>
+      <button class="btn-sec" onclick="cancelUser()">Batal</button>
+      <span id="user-save-status" style="font-size:.8rem;color:var(--hl);"></span>
+    </div>
+  </div>
+
+  <div class="cd">
+    <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <input type="text" id="search-user" oninput="loadUsers()" placeholder="🔍 Cari nama / username..."
+        style="background:rgba(255,255,255,.06);border:1.5px solid var(--bd);border-radius:9px;padding:.45rem .8rem;color:#fff;font-family:inherit;font-size:.82rem;outline:none;flex:1;min-width:160px;">
+      <select id="filter-role" onchange="loadUsers()"
+        style="background:rgba(255,255,255,.06);border:1.5px solid var(--bd);border-radius:9px;padding:.45rem .8rem;color:#fff;font-family:inherit;font-size:.82rem;outline:none;">
+        <option value="">Semua Peran</option>
+        <option value="siswa">Siswa</option><option value="guru">Guru</option>
+        <option value="pengawas">Pengawas</option><option value="admin">Admin</option>
+      </select>
+    </div>
+    <div id="user-count" style="font-size:.78rem;color:var(--mu);margin-bottom:.75rem;"></div>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Nama</th><th>Username</th><th>Peran</th><th>Kelas</th><th>NIS/NIP</th><th>Aksi</th></tr></thead>
+      <tbody id="user-tbl"><tr><td colspan="7" class="loading-box"><span class="spin"></span>Memuat dari database...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- IMPORT SISWA CSV -->
+<div class="pg" id="pg-import-siswa">
+  <div class="ph"><div class="ph-t"><h1>📥 Import Data Siswa</h1><p>Upload banyak akun siswa sekaligus ke database</p></div></div>
+  <div class="cd" style="max-width:640px;">
+    <div style="background:rgba(82,183,136,.08);border:1px solid rgba(82,183,136,.2);border-radius:12px;padding:1rem;margin-bottom:1.2rem;font-size:.85rem;line-height:1.75;">
+      <div style="font-weight:700;margin-bottom:.4rem;">📋 Format CSV Import Siswa:</div>
+      <code style="font-size:.78rem;color:var(--el);">nama,username,password,kelas,nis</code><br>
+      <div style="margin-top:.5rem;color:rgba(255,255,255,.6);">Contoh:<br>
+      <code style="font-size:.75rem;">Ahmad Fauzi,fauzi001,pass123,XII IPA 1,20240001</code></div>
+    </div>
+    <div style="margin-bottom:1.2rem;">
+      <button class="btn-sec" onclick="downloadTemplateSiswa()">⬇️ Download Template CSV Siswa</button>
+    </div>
+    <div class="import-area" onclick="document.getElementById('csv-siswa').click()">
+      <div style="font-size:2rem;margin-bottom:.5rem;">📂</div>
+      <div style="font-weight:700;margin-bottom:.25rem;">Klik untuk pilih file CSV</div>
+      <div style="font-size:.8rem;color:var(--mu);">Format: nama, username, password, kelas, nis</div>
+      <input type="file" id="csv-siswa" accept=".csv" style="display:none" onchange="handleSiswaCSV(this)">
+    </div>
+    <div id="siswa-preview" style="margin-top:1.2rem;"></div>
+    <div id="siswa-import-status" style="margin-top:.8rem;font-size:.82rem;"></div>
+  </div>
+</div>
+
+<!-- KELAS -->
+<div class="pg" id="pg-kelas">
+  <div class="ph"><div class="ph-t"><h1>🏫 Data Kelas</h1><p>Tersimpan di Supabase database</p></div>
+  <button class="btn" onclick="showFormKelas()">+ Tambah Kelas</button></div>
+  <div id="form-kelas" style="display:none;" class="cd" style="max-width:480px;margin-bottom:1.4rem;">
+    <div style="font-weight:700;margin-bottom:1rem;">Tambah Kelas Baru</div>
+    <div class="fgrid">
+      <div class="fg"><label>Nama Kelas</label><input type="text" id="k-nama" placeholder="contoh: X IPA 3"></div>
+      <div class="fg"><label>Wali Kelas</label><input type="text" id="k-wali" placeholder="Nama wali kelas..."></div>
+    </div>
+    <div style="display:flex;gap:.65rem;align-items:center;">
+      <button class="btn" onclick="simpanKelas()">💾 Simpan</button>
+      <button class="btn-sec" onclick="document.getElementById('form-kelas').style.display='none'">Batal</button>
+      <span id="kelas-status" style="font-size:.8rem;color:var(--hl);"></span>
+    </div>
+  </div>
+  <div class="cd">
+    <table class="tbl">
+      <thead><tr><th>Nama Kelas</th><th>Wali Kelas</th><th>Jumlah Siswa</th><th>Tahun Ajaran</th><th>Aksi</th></tr></thead>
+      <tbody id="kelas-tbl"><tr><td colspan="5" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- MAPEL -->
+<div class="pg" id="pg-mapel">
+  <div class="ph"><div class="ph-t"><h1>📚 Mata Pelajaran</h1><p>Tersimpan di Supabase database</p></div>
+  <button class="btn" onclick="showFormMapel()">+ Tambah Mapel</button></div>
+  <div id="form-mapel" style="display:none;" class="cd" style="max-width:480px;margin-bottom:1.4rem;">
+    <div style="font-weight:700;margin-bottom:1rem;">Tambah Mata Pelajaran</div>
+    <div class="fgrid">
+      <div class="fg"><label>Nama Mapel</label><input type="text" id="m-nama" placeholder="contoh: Matematika"></div>
+      <div class="fg"><label>Kode Mapel</label><input type="text" id="m-kode" placeholder="contoh: MTK"></div>
+      <div class="fg"><label>Guru Pengampu</label><input type="text" id="m-guru" placeholder="Nama guru..."></div>
+    </div>
+    <div style="display:flex;gap:.65rem;align-items:center;">
+      <button class="btn" onclick="simpanMapel()">💾 Simpan</button>
+      <button class="btn-sec" onclick="document.getElementById('form-mapel').style.display='none'">Batal</button>
+      <span id="mapel-status" style="font-size:.8rem;color:var(--hl);"></span>
+    </div>
+  </div>
+  <div class="cd">
+    <table class="tbl">
+      <thead><tr><th>Mata Pelajaran</th><th>Kode</th><th>Guru Pengampu</th><th>Jumlah Soal</th><th>Aksi</th></tr></thead>
+      <tbody id="mapel-tbl"><tr><td colspan="5" class="loading-box"><span class="spin"></span>Memuat...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- LOG AKTIVITAS -->
+<div class="pg" id="pg-aktivitas">
+  <div class="ph"><div class="ph-t"><h1>📋 Log Aktivitas</h1><p>Rekam jejak dari Supabase database</p></div>
+  <button class="btn-sec" onclick="loadLog()">🔄 Refresh</button></div>
+  <div class="cd" id="log-box"><div class="loading-box"><span class="spin"></span>Memuat...</div></div>
+</div>
+
+<!-- PENGATURAN -->
+<div class="pg" id="pg-pengaturan">
+  <div class="ph"><div class="ph-t"><h1>⚙️ Pengaturan Sistem</h1></div></div>
+  <div class="cd" style="max-width:560px;">
+    <div class="ct">🛡️ Fitur Anti-Contek</div>
+    <div class="cfg-item"><div><div class="cfg-lbl">Deteksi Pindah Tab</div><div class="cfg-desc">Catat & beri peringatan jika siswa berpindah tab</div></div>
+      <label class="tog"><input type="checkbox" checked id="cfg-tab"><div class="tog-track"></div><div class="tog-thumb"></div></label></div>
+    <div class="cfg-item"><div><div class="cfg-lbl">Acak Urutan Soal</div><div class="cfg-desc">Soal tampil acak untuk tiap siswa</div></div>
+      <label class="tog"><input type="checkbox" checked id="cfg-acak"><div class="tog-track"></div><div class="tog-thumb"></div></label></div>
+    <div class="cfg-item"><div><div class="cfg-lbl">Submit Otomatis</div><div class="cfg-desc">Auto-submit saat waktu ujian habis</div></div>
+      <label class="tog"><input type="checkbox" checked id="cfg-submit"><div class="tog-track"></div><div class="tog-thumb"></div></label></div>
+    <div style="margin-top:1rem;">
+      <button class="btn" onclick="simpanPengaturan()">💾 Simpan Pengaturan ke Database</button>
+      <span id="cfg-status" style="font-size:.8rem;color:var(--hl);margin-left:.75rem;"></span>
+    </div>
+  </div>
+  <div class="cd" style="max-width:560px;">
+    <div class="ct">🏫 Informasi Madrasah</div>
+    <div class="fg"><label>Nama Madrasah</label><input type="text" id="cfg-nama" value="MAS At-Tahzib Kekait"></div>
+    <div class="fg"><label>Alamat</label><input type="text" id="cfg-alamat" value="Kekait, Gunung Sari, Lombok Barat, NTB"></div>
+    <div class="fg"><label>Tahun Ajaran</label><input type="text" id="cfg-ta" value="2025/2026"></div>
+    <div class="fg"><label>Kepala Madrasah</label><input type="text" id="cfg-kepsek" value="Ust. H. Ahmad Fauzan, S.Pd.I"></div>
+    <button class="btn" onclick="simpanInfo()">💾 Simpan Info ke Database</button>
+    <span id="info-status" style="font-size:.8rem;color:var(--hl);margin-left:.75rem;"></span>
+  </div>
+</div>
+
+<!-- SETUP DATABASE -->
+<div class="pg" id="pg-supabase">
+  <div class="ph"><div class="ph-t"><h1>🔗 Setup Database Supabase</h1><p>Konfigurasi koneksi database</p></div></div>
+  <div class="cd" style="max-width:640px;">
+    <div style="background:rgba(82,183,136,.08);border:1px solid rgba(82,183,136,.2);border-radius:14px;padding:1.1rem;margin-bottom:1.4rem;font-size:.86rem;line-height:1.8;">
+      <div style="font-weight:700;margin-bottom:.5rem;">📖 Cara Setup (100% GRATIS)</div>
+      <ol style="padding-left:1.1rem;color:rgba(255,255,255,.72);">
+        <li>Daftar gratis di <strong style="color:var(--hl);">supabase.com</strong></li>
+        <li>Buat project baru → catat <strong>URL</strong> dan <strong>Anon Key</strong></li>
+        <li>Buka <strong>SQL Editor</strong> di Supabase → paste & jalankan SQL schema di bawah</li>
+        <li>Edit file <code style="color:var(--el);">supabase.js</code> → isi SUPABASE_URL dan SUPABASE_KEY</li>
+        <li>Upload ke GitHub → Cloudflare Pages akan auto-deploy ✅</li>
+      </ol>
+    </div>
+    <div class="fg"><label>Supabase Project URL</label>
+      <input type="text" id="sb-url" placeholder="https://xxxxx.supabase.co">
+    </div>
+    <div class="fg"><label>Supabase Anon Key</label>
+      <input type="text" id="sb-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+    </div>
+    <div style="display:flex;gap:.65rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <button class="btn" onclick="simpanSB()">💾 Simpan & Update supabase.js</button>
+      <button class="btn-sec" onclick="testSB()">🔌 Test Koneksi</button>
+    </div>
+    <div id="sb-status" style="font-size:.82rem;margin-bottom:1.2rem;min-height:1.2rem;"></div>
+
+    <div style="font-weight:700;font-size:.88rem;margin-bottom:.75rem;">📋 SQL Schema — jalankan di Supabase SQL Editor:</div>
+    <div class="sb-code">-- ============================================================
+-- MAS AT-TAHZIB KEKAIT — DATABASE SCHEMA
+-- Jalankan semua ini di Supabase SQL Editor
+-- ============================================================
+
+-- USERS (siswa, guru, admin, pengawas)
+CREATE TABLE IF NOT EXISTS users (
+  id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  username    TEXT UNIQUE NOT NULL,
+  password    TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  role        TEXT CHECK(role IN ('admin','guru','siswa','pengawas')) DEFAULT 'siswa',
+  kelas       TEXT,
+  nis         TEXT,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- KELAS
+CREATE TABLE IF NOT EXISTS kelas (
+  id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  nama        TEXT NOT NULL,
+  wali_kelas  TEXT,
+  tahun_ajaran TEXT DEFAULT '2025/2026',
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- MATA PELAJARAN
+CREATE TABLE IF NOT EXISTS mapel (
+  id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  nama        TEXT NOT NULL,
+  kode        TEXT,
+  guru_pengampu TEXT,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- BANK SOAL
+CREATE TABLE IF NOT EXISTS soal (
+  id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  mapel       TEXT NOT NULL,
+  kelas       TEXT,
+  jenis       TEXT DEFAULT 'UTS',
+  pertanyaan  TEXT NOT NULL,
+  opsi_a      TEXT,
+  opsi_b      TEXT,
+  opsi_c      TEXT,
+  opsi_d      TEXT,
+  kunci       TEXT CHECK(kunci IN ('A','B','C','D')),
+  pembahasan  TEXT,
+  kesulitan   TEXT DEFAULT 'sedang',
+  created_by  UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- UJIAN
+CREATE TABLE IF NOT EXISTS ujian (
+  id           UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  mapel        TEXT NOT NULL,
+  jenis        TEXT DEFAULT 'UTS',
+  kelas        TEXT,
+  durasi       INTEGER DEFAULT 60,
+  jumlah_soal  INTEGER DEFAULT 20,
+  kkm          INTEGER DEFAULT 70,
+  tanggal      DATE,
+  waktu_mulai  TIME,
+  status       TEXT DEFAULT 'draft' CHECK(status IN ('draft','aktif','selesai')),
+  created_by   UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at   TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- HASIL UJIAN
+CREATE TABLE IF NOT EXISTS hasil_ujian (
+  id                UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  ujian_id          UUID REFERENCES ujian(id) ON DELETE CASCADE,
+  siswa_id          UUID REFERENCES users(id) ON DELETE CASCADE,
+  jawaban           JSONB,
+  nilai             INTEGER DEFAULT 0,
+  benar             INTEGER DEFAULT 0,
+  salah             INTEGER DEFAULT 0,
+  total_soal        INTEGER DEFAULT 0,
+  pelanggaran       INTEGER DEFAULT 0,
+  durasi_pengerjaan INTEGER DEFAULT 0,
+  selesai_at        TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(ujian_id, siswa_id)
+);
+
+-- LOG AKTIVITAS
+CREATE TABLE IF NOT EXISTS log_aktivitas (
+  id         UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id    UUID REFERENCES users(id) ON DELETE SET NULL,
+  aksi       TEXT,
+  keterangan TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- PENGATURAN SISTEM
+CREATE TABLE IF NOT EXISTS pengaturan (
+  id    UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  key   TEXT UNIQUE NOT NULL,
+  value TEXT
+);
+
+-- DATA AWAL ADMIN
+INSERT INTO users (username, password, name, role)
+VALUES ('admin', 'admin123', 'Administrator', 'admin')
+ON CONFLICT (username) DO NOTHING;
+
+-- NONAKTIFKAN RLS (untuk kemudahan awal, aktifkan nanti)
+ALTER TABLE users         DISABLE ROW LEVEL SECURITY;
+ALTER TABLE soal          DISABLE ROW LEVEL SECURITY;
+ALTER TABLE ujian         DISABLE ROW LEVEL SECURITY;
+ALTER TABLE hasil_ujian   DISABLE ROW LEVEL SECURITY;
+ALTER TABLE kelas         DISABLE ROW LEVEL SECURITY;
+ALTER TABLE mapel         DISABLE ROW LEVEL SECURITY;
+ALTER TABLE log_aktivitas DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pengaturan    DISABLE ROW LEVEL SECURITY;</div>
+    <div style="margin-top:.85rem;display:flex;gap:.65rem;">
+      <button class="btn-sec" onclick="copySQL()">📋 Copy SQL</button>
+    </div>
+  </div>
+</div>
+
+</main>
+<script>
+let cu = Session.get();
+let editUserId = null;
+let usersData = [];
+let kelasData = [];
+let mapelData = [];
+let csvSiswaData = [];
+
+window.onload = async function() {
+  if(!Session.check()) return;
+  loadSBConfig();
+  await loadAll();
+};
+
+async function loadAll() {
+  await Promise.all([loadStats(), loadUsers(), loadKelas(), loadMapel(), loadLog()]);
+}
+
+// ===== STATS =====
+async function loadStats() {
+  try {
+    const [siswa, guru, ujian, soal, hasil] = await Promise.all([
+      sb.select('users','?role=eq.siswa&select=id'),
+      sb.select('users','?role=eq.guru&select=id'),
+      sb.select('ujian','?select=id'),
+      sb.select('soal','?select=id'),
+      sb.select('hasil_ujian','?select=id'),
+    ]);
+    document.getElementById('ov-siswa').textContent = siswa.length;
+    document.getElementById('ov-guru').textContent  = guru.length;
+    document.getElementById('ov-ujian').textContent = ujian.length;
+    document.getElementById('ov-soal').textContent  = soal.length;
+    document.getElementById('ov-hasil').textContent = hasil.length;
+
+    document.getElementById('ov-stats').innerHTML = [
+      {lbl:'Total Pengguna Aktif', val: siswa.length + guru.length},
+      {lbl:'Ujian Berlangsung', val: (await sb.select('ujian','?status=eq.aktif&select=id')).length},
+      {lbl:'Soal di Bank', val: soal.length},
+      {lbl:'Total Hasil Ujian', val: hasil.length},
+    ].map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid rgba(82,183,136,.07);">
+      <span style="font-size:.85rem;">${r.lbl}</span><span style="font-weight:800;color:var(--hl);">${r.val}</span></div>`).join('');
+  } catch(e) {
+    ['ov-siswa','ov-guru','ov-ujian','ov-soal','ov-hasil'].forEach(id=>document.getElementById(id).textContent='—');
+    document.getElementById('ov-stats').innerHTML='<div style="color:#fca5a5;font-size:.82rem;">⚠️ Gagal memuat — Supabase belum dikonfigurasi</div>';
+  }
+}
+
+// ===== USERS =====
+async function loadUsers() {
+  const q   = document.getElementById('search-user')?.value.toLowerCase()||'';
+  const role = document.getElementById('filter-role')?.value||'';
+  let query = '?order=created_at.asc';
+  if(role) query += `&role=eq.${role}`;
+  try {
+    usersData = await sb.select('users', query);
+    const filtered = q ? usersData.filter(u=>u.name.toLowerCase().includes(q)||u.username.toLowerCase().includes(q)) : usersData;
+    document.getElementById('user-count').textContent = `Menampilkan ${filtered.length} dari ${usersData.length} pengguna (database)`;
+    document.getElementById('user-tbl').innerHTML = filtered.map((u,i)=>`<tr>
+      <td>${i+1}</td>
+      <td style="font-weight:600;">${u.name}</td>
+      <td style="font-size:.8rem;">${u.username}</td>
+      <td><span class="badge ${u.role}">${u.role}</span></td>
+      <td style="font-size:.8rem;">${u.kelas||'—'}</td>
+      <td style="font-size:.78rem;">${u.nis||'—'}</td>
+      <td style="white-space:nowrap;">
+        <button class="btn-edit" onclick="editUser('${u.id}')">Edit</button>
+        <button class="btn-del" onclick="hapusUser('${u.id}','${u.name}')" style="margin-left:.3rem;">Hapus</button>
+      </td></tr>`).join('') ||
+      '<tr><td colspan="7" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada pengguna di database</td></tr>';
+  } catch(e) {
+    document.getElementById('user-tbl').innerHTML='<tr><td colspan="7" style="text-align:center;color:#fca5a5;padding:1.5rem;">⚠️ Gagal memuat — cek konfigurasi Supabase</td></tr>';
+  }
+}
+
+function toggleKelas(){
+  const role = document.getElementById('u-role').value;
+  document.getElementById('fg-kelas').style.display = role==='siswa'?'block':'none';
+}
+
+function toggleFormUser() {
+  const el = document.getElementById('form-user');
+  el.style.display = el.style.display==='none'?'block':'none';
+  if(el.style.display==='block') { editUserId=null; resetUserForm(); document.getElementById('form-user-title').textContent='Tambah Pengguna Baru'; document.getElementById('btn-simpan-user').textContent='💾 Simpan ke Database'; }
+}
+
+function cancelUser() { document.getElementById('form-user').style.display='none'; editUserId=null; }
+
+function resetUserForm() {
+  ['u-nama','u-user','u-pass','u-nis'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('u-role').value='siswa'; toggleKelas();
+}
+
+async function simpanUser() {
+  const nama = document.getElementById('u-nama').value.trim();
+  const user = document.getElementById('u-user').value.trim();
+  const pass = document.getElementById('u-pass').value;
+  const role = document.getElementById('u-role').value;
+  if(!nama||!user){showToast('⚠️ Nama dan username wajib diisi!');return;}
+  if(!editUserId && !pass){showToast('⚠️ Password wajib diisi!');return;}
+  const data = { name:nama, username:user, role, kelas: role==='siswa'?document.getElementById('u-kelas').value:'—', nis:document.getElementById('u-nis').value };
+  if(pass) data.password = pass;
+  const st = document.getElementById('user-save-status');
+  st.innerHTML='<span class="spin"></span>';
+  document.getElementById('btn-simpan-user').disabled=true;
+  try {
+    if(editUserId) {
+      await sb.update('users', `?id=eq.${editUserId}`, data);
+      showToast('✅ Data pengguna diperbarui di database!');
+    } else {
+      await sb.insert('users', data);
+      showToast('✅ Pengguna berhasil ditambah ke database!');
+      await sb.insert('log_aktivitas',{aksi:'tambah_pengguna',keterangan:`Admin menambah pengguna: ${nama} (${role})`});
+    }
+    st.textContent='✅';
+    document.getElementById('form-user').style.display='none';
+    editUserId=null; resetUserForm();
+    await loadUsers(); await loadStats();
+  } catch(e) {
+    st.textContent='❌ Gagal!';
+    showToast(e.message?.includes('unique')?'❌ Username sudah dipakai!':'❌ Gagal menyimpan ke database!');
+    console.error(e);
+  }
+  document.getElementById('btn-simpan-user').disabled=false;
+  setTimeout(()=>st.textContent='',3000);
+}
+
+function editUser(id) {
+  const u = usersData.find(x=>x.id===id); if(!u) return;
+  editUserId = id;
+  document.getElementById('u-nama').value = u.name;
+  document.getElementById('u-user').value = u.username;
+  document.getElementById('u-pass').value = '';
+  document.getElementById('u-role').value = u.role;
+  document.getElementById('u-kelas').value = u.kelas||'XII IPA 1';
+  document.getElementById('u-nis').value   = u.nis||'';
+  document.getElementById('form-user-title').textContent = 'Edit Pengguna: '+u.name;
+  document.getElementById('btn-simpan-user').textContent = '💾 Update di Database';
+  document.getElementById('form-user').style.display = 'block';
+  toggleKelas();
+  showToast('✏️ Mode edit pengguna aktif');
+}
+
+async function hapusUser(id, nama) {
+  if(!confirm(`Hapus pengguna "${nama}" dari database?\nSemua data terkait akan ikut terhapus.`)) return;
+  try {
+    await sb.delete('users', `?id=eq.${id}`);
+    showToast('🗑️ Pengguna dihapus dari database!');
+    await loadUsers(); await loadStats();
+  } catch(e) { showToast('❌ Gagal hapus dari database!'); }
+}
+
+// ===== IMPORT SISWA =====
+function downloadTemplateSiswa() {
+  const csv=`nama,username,password,kelas,nis
+Ahmad Fauzi,fauzi001,pass123,XII IPA 1,20240001
+Siti Aisyah,aisyah002,pass123,XII IPA 1,20240002
+Muhammad Rizky,rizky003,pass123,XI IPA 2,20230003
+Fatimah Zahra,fatimah004,pass123,X IPA 1,20250004`;
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='template_import_siswa.csv';a.click();
+  showToast('✅ Template CSV siswa didownload!');
+}
+
+function handleSiswaCSV(input) {
+  const file=input.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const headers=lines[0].split(',').map(h=>h.trim().replace(/"/g,''));
+    csvSiswaData=lines.slice(1).map(line=>{
+      const vals=line.split(',').map(v=>v.trim().replace(/"/g,''));
+      const obj={}; headers.forEach((h,i)=>obj[h]=vals[i]||'');
+      return obj;
+    }).filter(r=>r.nama&&r.username);
+
+    document.getElementById('siswa-preview').innerHTML=`
+      <div style="background:rgba(82,183,136,.08);border:1px solid rgba(82,183,136,.2);border-radius:12px;padding:1rem;margin-bottom:1rem;">
+        <div style="font-weight:700;margin-bottom:.5rem;">✅ ${csvSiswaData.length} siswa siap diimport</div>
+        <div style="font-size:.8rem;color:var(--mu);">Preview 5 data pertama:</div>
+        ${csvSiswaData.slice(0,5).map((r,i)=>`<div style="margin-top:.4rem;font-size:.8rem;">👤 ${r.nama} | @${r.username} | Kelas: ${r.kelas} | NIS: ${r.nis}</div>`).join('')}
+      </div>
+      <button class="btn" onclick="importSiswaToSupabase()">📤 Import ${csvSiswaData.length} Siswa ke Database</button>`;
+  };
+  reader.readAsText(file);
+}
+
+async function importSiswaToSupabase() {
+  if(!csvSiswaData.length){showToast('⚠️ Tidak ada data!');return;}
+  const st=document.getElementById('siswa-import-status');
+  st.innerHTML='<span class="spin"></span> Mengimport ke database...';
+  let sukses=0, gagal=0, duplikat=0;
+  for(const row of csvSiswaData) {
+    try {
+      await sb.insert('users',{
+        name:row.nama, username:row.username,
+        password:row.password||'pass123',
+        role:'siswa', kelas:row.kelas||'XII', nis:row.nis||''
+      });
+      sukses++;
+    } catch(e) {
+      if(e.message?.includes('unique')||e.code==='23505') duplikat++;
+      else gagal++;
+    }
+  }
+  st.innerHTML=`<span style="color:var(--hl);">✅ ${sukses} siswa berhasil diimport!</span>`
+    +(duplikat?` <span style="color:var(--el);">${duplikat} sudah ada (dilewati).</span>`:'')
+    +(gagal?` <span style="color:#fca5a5;">${gagal} gagal.</span>`:'');
+  showToast(`✅ ${sukses} siswa tersimpan ke database!`);
+  if(sukses>0) await sb.insert('log_aktivitas',{aksi:'import_siswa',keterangan:`Admin mengimport ${sukses} data siswa`});
+  document.getElementById('siswa-preview').innerHTML='';
+  csvSiswaData=[];
+  await loadUsers(); await loadStats();
+}
+
+// ===== KELAS =====
+async function loadKelas() {
+  try {
+    kelasData = await sb.select('kelas','?order=nama.asc');
+    document.getElementById('kelas-tbl').innerHTML = kelasData.length ?
+      kelasData.map((k,i)=>`<tr>
+        <td style="font-weight:600;">${k.nama}</td><td>${k.wali_kelas||'—'}</td>
+        <td>—</td><td>${k.tahun_ajaran||'2025/2026'}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn-edit" onclick="editKelas('${k.id}')">Edit</button>
+          <button class="btn-del" onclick="hapusKelas('${k.id}','${k.nama}')" style="margin-left:.3rem;">Hapus</button>
+        </td></tr>`).join('') :
+      '<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada kelas di database. Klik "+ Tambah Kelas"</td></tr>';
+  } catch(e) {
+    document.getElementById('kelas-tbl').innerHTML='<tr><td colspan="5" style="text-align:center;color:#fca5a5;padding:1.5rem;">⚠️ Gagal memuat kelas</td></tr>';
+  }
+}
+function showFormKelas(){document.getElementById('form-kelas').style.display='block';}
+async function simpanKelas(){
+  const nama=document.getElementById('k-nama').value.trim();
+  const wali=document.getElementById('k-wali').value.trim();
+  if(!nama){showToast('⚠️ Nama kelas wajib diisi!');return;}
+  const st=document.getElementById('kelas-status');
+  st.innerHTML='<span class="spin"></span>';
+  try{
+    await sb.insert('kelas',{nama,wali_kelas:wali,tahun_ajaran:'2025/2026'});
+    showToast('✅ Kelas tersimpan ke database!');
+    st.textContent='✅';
+    document.getElementById('k-nama').value='';document.getElementById('k-wali').value='';
+    document.getElementById('form-kelas').style.display='none';
+    await loadKelas();
+  }catch(e){st.textContent='❌';showToast('❌ Gagal simpan kelas!');}
+  setTimeout(()=>st.textContent='',3000);
+}
+function editKelas(id){
+  const k=kelasData.find(x=>x.id===id);if(!k)return;
+  const nama=prompt('Nama kelas:',k.nama);if(!nama)return;
+  const wali=prompt('Wali kelas:',k.wali_kelas);
+  sb.update('kelas',`?id=eq.${id}`,{nama,wali_kelas:wali}).then(()=>{showToast('✅ Kelas diperbarui!');loadKelas();}).catch(()=>showToast('❌ Gagal update!'));
+}
+async function hapusKelas(id,nama){
+  if(!confirm(`Hapus kelas "${nama}"?`))return;
+  try{await sb.delete('kelas',`?id=eq.${id}`);showToast('🗑️ Kelas dihapus!');await loadKelas();}
+  catch(e){showToast('❌ Gagal hapus kelas!');}
+}
+
+// ===== MAPEL =====
+async function loadMapel(){
+  try{
+    mapelData=await sb.select('mapel','?order=nama.asc');
+    document.getElementById('mapel-tbl').innerHTML=mapelData.length?
+      mapelData.map(m=>`<tr>
+        <td style="font-weight:600;">${m.nama}</td><td>${m.kode||'—'}</td><td>${m.guru_pengampu||'—'}</td>
+        <td>—</td>
+        <td style="white-space:nowrap;">
+          <button class="btn-edit" onclick="editMapel('${m.id}')">Edit</button>
+          <button class="btn-del" onclick="hapusMapel('${m.id}','${m.nama}')" style="margin-left:.3rem;">Hapus</button>
+        </td></tr>`).join(''):
+      '<tr><td colspan="5" style="text-align:center;color:var(--mu);padding:1.5rem;">Belum ada mata pelajaran di database</td></tr>';
+  }catch(e){
+    document.getElementById('mapel-tbl').innerHTML='<tr><td colspan="5" style="text-align:center;color:#fca5a5;padding:1.5rem;">⚠️ Gagal memuat mapel</td></tr>';
+  }
+}
+function showFormMapel(){document.getElementById('form-mapel').style.display='block';}
+async function simpanMapel(){
+  const nama=document.getElementById('m-nama').value.trim();
+  if(!nama){showToast('⚠️ Nama mapel wajib diisi!');return;}
+  const st=document.getElementById('mapel-status');st.innerHTML='<span class="spin"></span>';
+  try{
+    await sb.insert('mapel',{nama,kode:document.getElementById('m-kode').value,guru_pengampu:document.getElementById('m-guru').value});
+    showToast('✅ Mapel tersimpan ke database!');st.textContent='✅';
+    ['m-nama','m-kode','m-guru'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('form-mapel').style.display='none';
+    await loadMapel();
+  }catch(e){st.textContent='❌';showToast('❌ Gagal simpan mapel!');}
+  setTimeout(()=>st.textContent='',3000);
+}
+function editMapel(id){
+  const m=mapelData.find(x=>x.id===id);if(!m)return;
+  const guru=prompt('Guru pengampu:',m.guru_pengampu);if(guru===null)return;
+  sb.update('mapel',`?id=eq.${id}`,{guru_pengampu:guru}).then(()=>{showToast('✅ Mapel diperbarui!');loadMapel();}).catch(()=>showToast('❌ Gagal!'));
+}
+async function hapusMapel(id,nama){
+  if(!confirm(`Hapus mapel "${nama}"?`))return;
+  try{await sb.delete('mapel',`?id=eq.${id}`);showToast('🗑️ Mapel dihapus!');await loadMapel();}
+  catch(e){showToast('❌ Gagal hapus mapel!');}
+}
+
+// ===== LOG =====
+async function loadLog(){
+  try{
+    const logs=await sb.select('log_aktivitas','?order=created_at.desc&limit=50&select=*,users(name)');
+    const colors={tambah_pengguna:'var(--hl)',import_siswa:'var(--hl)',pelanggaran_tab:'#fca5a5',default:'var(--mu)'};
+    document.getElementById('log-box').innerHTML=logs.length?
+      logs.map(l=>{
+        const warna=colors[l.aksi]||colors.default;
+        const tgl=new Date(l.created_at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+        return`<div class="act-item"><div class="act-dot" style="background:${warna};flex-shrink:0;margin-top:5px;"></div>
+          <div style="flex:1;font-size:.82rem;line-height:1.5;">${l.keterangan||l.aksi}
+          <div style="font-size:.7rem;color:var(--mu);">🕒 ${tgl} ${l.users?'· '+l.users.name:''}</div></div></div>`;
+      }).join(''):
+      '<div style="text-align:center;padding:1.5rem;color:var(--mu);">Belum ada log aktivitas di database</div>';
+    document.getElementById('ov-log').innerHTML=
+      (logs.slice(0,4).map(l=>`<div class="act-item"><div class="act-dot" style="background:var(--hl);flex-shrink:0;margin-top:5px;"></div>
+        <div style="flex:1;font-size:.79rem;line-height:1.4;">${l.keterangan||l.aksi}<div style="font-size:.68rem;color:var(--mu);">${new Date(l.created_at).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join(''))||
+      '<div style="color:var(--mu);font-size:.82rem;">Belum ada aktivitas</div>';
+  }catch(e){
+    document.getElementById('log-box').innerHTML='<div style="color:#fca5a5;font-size:.82rem;padding:1rem;">⚠️ Gagal memuat log — cek konfigurasi Supabase</div>';
+  }
+}
+
+// ===== PENGATURAN =====
+async function simpanPengaturan(){
+  const st=document.getElementById('cfg-status');st.innerHTML='<span class="spin"></span>';
+  try{
+    const settings=[
+      {key:'anti_cheat_tab',value:document.getElementById('cfg-tab').checked?'true':'false'},
+      {key:'acak_soal',value:document.getElementById('cfg-acak').checked?'true':'false'},
+      {key:'auto_submit',value:document.getElementById('cfg-submit').checked?'true':'false'},
+    ];
+    for(const s of settings){
+      try{await sb.insert('pengaturan',s);}
+      catch(e){await sb.update('pengaturan',`?key=eq.${s.key}`,{value:s.value});}
+    }
+    showToast('✅ Pengaturan tersimpan ke database!');st.textContent='✅ Tersimpan!';
+  }catch(e){st.textContent='❌ Gagal!';showToast('❌ Gagal simpan pengaturan!');}
+  setTimeout(()=>st.textContent='',3000);
+}
+
+async function simpanInfo(){
+  const st=document.getElementById('info-status');st.innerHTML='<span class="spin"></span>';
+  try{
+    const infos=[
+      {key:'nama_madrasah',value:document.getElementById('cfg-nama').value},
+      {key:'alamat',value:document.getElementById('cfg-alamat').value},
+      {key:'tahun_ajaran',value:document.getElementById('cfg-ta').value},
+      {key:'kepala_madrasah',value:document.getElementById('cfg-kepsek').value},
+    ];
+    for(const s of infos){
+      try{await sb.insert('pengaturan',s);}
+      catch(e){await sb.update('pengaturan',`?key=eq.${s.key}`,{value:s.value});}
+    }
+    showToast('✅ Info madrasah tersimpan ke database!');st.textContent='✅ Tersimpan!';
+  }catch(e){st.textContent='❌ Gagal!';showToast('❌ Gagal simpan info!');}
+  setTimeout(()=>st.textContent='',3000);
+}
+
+// ===== SUPABASE CONFIG =====
+function loadSBConfig(){
+  const url=localStorage.getItem('sb_url');
+  const key=localStorage.getItem('sb_key');
+  if(url)document.getElementById('sb-url').value=url;
+  if(key)document.getElementById('sb-key').value=key;
+}
+
+function simpanSB(){
+  const url=document.getElementById('sb-url').value.trim();
+  const key=document.getElementById('sb-key').value.trim();
+  const st=document.getElementById('sb-status');
+  if(!url||!key){showToast('⚠️ Isi URL dan Anon Key!');return;}
+  if(!url.includes('supabase.co')){showToast('⚠️ URL tidak valid!');return;}
+  localStorage.setItem('sb_url',url);localStorage.setItem('sb_key',key);
+  st.innerHTML=`✅ Konfigurasi disimpan!<br><small style="color:var(--mu);">⚠️ Untuk deploy: edit file <code>supabase.js</code> dan ganti:<br>
+    <code>const SUPABASE_URL = '${url}';</code><br>
+    <code>const SUPABASE_KEY = '${key.slice(0,30)}...';</code></small>`;
+  showToast('✅ Config Supabase disimpan!');
+}
+
+async function testSB(){
+  const st=document.getElementById('sb-status');
+  st.innerHTML='<span class="spin"></span> Mencoba koneksi ke Supabase...';
+  try{
+    await sb.select('users','?limit=1');
+    st.innerHTML='<span style="color:var(--hl);">✅ Koneksi Supabase berhasil! Database dapat diakses.</span>';
+    showToast('✅ Koneksi Supabase berhasil!');
+  }catch(e){
+    st.innerHTML='<span style="color:#fca5a5;">❌ Koneksi gagal! Periksa URL, Anon Key, dan SQL schema sudah dijalankan.</span>';
+    showToast('❌ Koneksi Supabase gagal!');
+  }
+}
+
+function copySQL(){
+  const sql=document.querySelector('.sb-code').textContent;
+  navigator.clipboard.writeText(sql).then(()=>showToast('✅ SQL disalin ke clipboard!')).catch(()=>showToast('⚠️ Gagal menyalin'));
+}
+
+function showPg(id,el){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.mi').forEach(m=>m.classList.remove('act'));
+  document.getElementById('pg-'+id).classList.add('act');
+  if(el)el.classList.add('act');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',3200);}
+function logout(){if(confirm('Keluar?')){Session.clear();window.location.href='../index.html';}}
+</script>
+</body>
+</html>
